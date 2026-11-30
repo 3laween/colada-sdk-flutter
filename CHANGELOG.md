@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - **Optional caller-supplied `eventId` on `Colada.track`.** New named parameter:
   `Colada.track(event, {String? eventId})`. If the same event also reaches the ad platforms
@@ -12,11 +12,8 @@
   wire when supplied, keeping it through their retry queues. Existing calls are unchanged.
   On iOS it reaches both `reportEvent` and, for `CompleteRegistration` carrying user data,
   `reportRegistration`. Pigeon `ColadaHostApi.track` gains a nullable `eventId` argument.
-- **TODO before release:** bump the native pins (`ios/colada_sdk.podspec` and
-  `ios/colada_sdk/Package.swift` for iOS `Colada`, `android/build.gradle` for
-  `colada-android`) to the iOS / Android releases that ship `eventId`. The currently pinned
-  iOS 0.2.7 / Android 0.2.2 do not have it, so the plugin's native code will not compile
-  against them.
+- Pins native iOS `Colada` 0.3.0 and Android `colada-android` 0.3.0, the releases that add
+  `eventId`.
 
 ## 0.2.7
 
