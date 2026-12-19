@@ -231,3 +231,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check for internal-only references
         run: bash tool/check-no-private-refs.sh
+      # CocoaPods apps get the bundled ios/Frameworks/Colada.xcframework; Swift
+      # Package Manager apps get the version Package.swift pins. They must match.
+      - name: Bundled iOS SDK matches the Swift Package Manager pin
+        run: bash tool/check-ios-framework.sh

@@ -62,7 +62,7 @@ That is the whole surface: **initialize → identify → track.**
 
 ```yaml
 dependencies:
-  colada_sdk: ^0.2.1
+  colada_sdk: ^0.3.1
 ```
 
 ## Quickstart
@@ -197,6 +197,8 @@ Built and maintained by:
 ## License
 
 The source of this Flutter bridge is released under the [MIT License](LICENSE).
-The native Colada Android and iOS binaries it depends on are proprietary and are
-distributed separately (Maven Central and CocoaPods). MIT covers this bridge's
-own source code only.
+The native Colada Android and iOS binaries it depends on are proprietary. The
+Android binary is distributed through Maven Central. The iOS binary is distributed
+as a Swift package, and a copy is bundled in this package at
+`ios/Frameworks/Colada.xcframework` for apps that use CocoaPods. MIT covers this
+bridge's own source code only, not those binaries.

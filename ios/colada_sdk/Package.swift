@@ -22,14 +22,14 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         // The native Colada iOS SDK. This public package carries no source: it
         // declares a binaryTarget pointing at the Colada.xcframework.zip
-        // attached to its own GitHub release, which is the same artifact the
-        // CocoaPods pod vendors.
+        // attached to its own GitHub release.
         //
-        // Pinned exactly, and it must stay in lockstep with `s.dependency
-        // 'Colada'` in ../colada_sdk.podspec — a CocoaPods app reads that file
-        // and never this one, so the two pins drifting apart would ship
-        // different native versions to different hosts.
-        .package(url: "https://github.com/3laween/colada-sdk-ios.git", exact: "0.3.0"),
+        // Pinned exactly. A CocoaPods app reads ../colada_sdk.podspec and never
+        // this file; that podspec vendors a copy of the same release, bundled at
+        // ../Frameworks/Colada.xcframework. Change both together with
+        // tool/update-ios-framework.sh; tool/check-ios-framework.sh fails CI if
+        // they drift apart.
+        .package(url: "https://github.com/3laween/colada-sdk-ios.git", exact: "0.3.1"),
     ],
     targets: [
         .target(
