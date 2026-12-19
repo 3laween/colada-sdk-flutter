@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.1
+
+- **`debug: true` now prints the SDK's logs to the console.** Every record on `Colada.logs`
+  is also printed with `debugPrint`, prefixed `[Colada]`, so you see them without listening to
+  the stream. With `debug: false` nothing is printed, as before.
+- **A log line when the SDK is ready:** `Colada SDK initialized.`, once `Colada.initialize`
+  completes (with `debug: true`).
+- **A log line when an event is sent:** `Purchase event sent successfully.` (with the event's
+  own name) when the backend accepts it, or `Purchase event was already sent successfully.`
+  when the backend already had it (with `debug: true`). On iOS this covers an event sent
+  straight away, not one held until `setUser` or retried later.
+- Pins native Android `colada-android` 0.3.1, which logs that success line. Native iOS stays
+  at `Colada` 0.3.0.
+
 ## 0.3.0
 
 - **Optional caller-supplied `eventId` on `Colada.track`.** New named parameter:
