@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.1
+
+- **iOS: App Store uploads no longer fail with ITMS-90208 when your app uses Swift Package
+  Manager.** Pins native iOS `Colada` 0.3.1, which ships as a dynamic framework. If you added a
+  build step that deletes `Colada.framework` from your app, **remove it before upgrading**:
+  with that step left in, the app crashes at launch.
+- **iOS: the native SDK now comes bundled with this plugin for CocoaPods apps.** CocoaPods
+  Trunk stopped accepting new versions on 2 December 2026, so `Colada` 0.3.1 is not on
+  CocoaPods. Apps that use CocoaPods need no change: run `pod install` after upgrading and the
+  `Colada` pod goes away. Apps that use Swift Package Manager get the same version from the
+  public Swift package, as before.
+- **iOS: the SDK's privacy manifest now reaches your app with CocoaPods.** With 0.3.0 it was
+  left out.
+- No Dart API change. Android is unchanged.
+
 ## 0.3.0
 
 - **Optional caller-supplied `eventId` on `Colada.track`.** New named parameter:

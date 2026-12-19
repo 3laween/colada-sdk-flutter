@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Privacy manifest for Core Module only (Apple has required this for "commonly used
+  SDKs" since May 2024 — see docs/SDK_ATT.md §9). Declares what actually leaves the
+  device via ColadaAPIClient today: deviceId on every init/handshake/event request,
+  plus — ONLY when the app calls reportRegistration(userInfo:) — the user's name,
+  email, and/or phone number on a CompleteRegistration event.
+
+  NSPrivacyCollectedDataTypePhoneNumber was removed in 2026-08 along with
+  AttributionEventMetadata.phoneNumber, then re-added in 2026-08-10 for
+  ColadaSDK.reportRegistration(userInfo:) — the one event that deliberately accepts raw
+  user data (see the ColadaUserInfo docstring). Name/EmailAddress came with it.
+  Email/phone hashing (HashUtil, identifyUser) stays removed — the SDK still hashes
+  nothing on-device.
+
+  The declarations are for the raw values ONLY. If reportRegistration is ever made to
+  accept user data on other events, or if these fields are sent in any other request,
+  this file must stay in sync with the implementation in the same change.
+
+  NSPrivacyTrackingDomains is now EMPTY, and that part is not optional: the SDK no longer
+  requests App Tracking Transparency, and declaring a tracking domain WITHOUT an ATT
+  prompt is the worst of both worlds — iOS blocks every connection to that host for any
+  user who hasn't granted ATT, and with no prompt, nobody has. Every call then fails with
+  a misleading -1009 "Internet connection appears to be offline". That exact combination
+  already caused a total outage once (see CHANGELOG, and
+  ColadaError.blockedByTrackingPrevention, which exists to name it).
+
+  NSPrivacyTracking is set FALSE on the basis that the SDK never reads a cross-app
+  identifier (no IDFA, no ATT) — only its own per-install Keychain UUID.
+
+  ⚠️ NEEDS PRODUCT/LEGAL SIGN-OFF, not an engineering judgement call: the purposes below
+  still say ThirdPartyAdvertising, because the backend does forward these events to
+  TikTok/Meta via their Conversions APIs, and that is unchanged by dropping ATT. Under
+  Apple's definition, linking collected data to third-party data for targeted advertising
+  can count as tracking regardless of whether an IDFA is involved. If the team concludes
+  it does here, the correct fix is to bring ATT back — NOT to flip this flag back to true
+  on its own, which would reintroduce the outage described above.
+
+  MUST be re-verified against the actual implementation before every App Store
+  submission — a stale declaration risks App Review rejection just as much as a missing
+  one (see docs/SDK_ATT.md §9, docs/adr/0010).
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeName</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePhoneNumber</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<!--
+		  UserDefaults.standard holds AttributionStore's per-install latch flags and
+		  ClipboardCollector's state. Both are read and written only by this app, with no
+		  app group, which is reason CA92.1. Required since the xcframework became a dynamic
+		  framework (0.3.1): App Store Connect checks Colada.framework against this manifest,
+		  not the app's, and rejects the upload with ITMS-91053 if the reason is missing.
+		-->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

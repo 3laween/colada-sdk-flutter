@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'colada_sdk'
-  s.version          = '0.3.0'
+  s.version          = '0.3.1'
   s.summary          = 'Flutter SDK for Colada mobile attribution and event tracking.'
   s.description      = <<-DESC
 A Flutter bridge over the native Colada iOS SDK for mobile attribution and event tracking.
@@ -17,20 +17,20 @@ A Flutter bridge over the native Colada iOS SDK for mobile attribution and event
   # colada_sdk/Package.swift. Both packaging formats must stay in step.
   s.source_files     = 'colada_sdk/Sources/colada_sdk/**/*.swift'
   s.dependency 'Flutter'
-  # The native Colada iOS SDK. A BINARY pod: its own podspec has an :http source
-  # pointing at Colada.xcframework.zip, so nothing is compiled from source here.
+  # The native Colada iOS SDK, bundled with this plugin as a prebuilt dynamic
+  # framework. CocoaPods Trunk has been read-only since 2 December 2026, so no
+  # Colada version after 0.3.0 can be published there for a `s.dependency` to
+  # resolve. CocoaPods embeds the framework in the app, with its privacy manifest.
   #
-  # Pinned exactly, and it must stay in lockstep with the version in
-  # colada_sdk/Package.swift — an app resolving this plugin through Swift Package
-  # Manager reads that file instead of this one, and two different native
-  # versions across the two packaging formats is a bug nobody would think to
-  # look for. Loosen to '~> 0.1' only once a second native version exists and
-  # compatibility has actually been proven.
-  s.dependency 'Colada', '0.3.0'
+  # Swift Package Manager apps read colada_sdk/Package.swift instead, which pins
+  # the same release from the public binary package. Change both together with
+  # tool/update-ios-framework.sh; tool/check-ios-framework.sh fails CI if they
+  # drift apart.
+  s.vendored_frameworks = 'Frameworks/Colada.xcframework'
   s.platform = :ios, '13.0'
   s.swift_version = '5.9'
-  # Flutter plugin convention; also required so the binary Colada pod links
-  # cleanly under use_frameworks!.
+  # Flutter plugin convention. It applies to this plugin's own code only: the
+  # vendored Colada.framework above is dynamic and is still embedded.
   s.static_framework = true
 
   # Flutter.framework does not contain a i386 slice.

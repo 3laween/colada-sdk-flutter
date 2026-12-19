@@ -1,0 +1,216 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.3.3 effective-5.10 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+// swift-module-flags: -target x86_64-apple-ios13.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -O -module-name Colada -package-name colada_sdk_ios_core
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.3.3
+import Foundation
+import Security
+import StoreKit
+import Swift
+import UIKit
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+public struct AttributionDirectParams : Swift.Encodable, Swift.Equatable {
+  public let clickId: Swift.String?
+  public let utmSource: Swift.String?
+  public let utmCampaign: Swift.String?
+  public let utmMedium: Swift.String?
+  public let utmContent: Swift.String?
+  public let utmTerm: Swift.String?
+  public let storeId: Swift.String?
+  public let menuItemId: Swift.String?
+  public let isCoffeeSubscription: Swift.Bool?
+  public init(clickId: Swift.String? = nil, utmSource: Swift.String? = nil, utmCampaign: Swift.String? = nil, utmMedium: Swift.String? = nil, utmContent: Swift.String? = nil, utmTerm: Swift.String? = nil, storeId: Swift.String? = nil, menuItemId: Swift.String? = nil, isCoffeeSubscription: Swift.Bool? = nil)
+  public init(from url: Foundation.URL)
+  public static func == (a: Colada.AttributionDirectParams, b: Colada.AttributionDirectParams) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+}
+public struct AttributionHandshakeResult : Swift.Codable, Swift.Equatable {
+  public let matched: Swift.Bool
+  public let matchMethod: Swift.String?
+  public let utmSource: Swift.String?
+  public let utmCampaign: Swift.String?
+  public let utmMedium: Swift.String?
+  public let utmContent: Swift.String?
+  public let utmTerm: Swift.String?
+  public let clickId: Swift.String?
+  public let attributionId: Swift.String?
+  public let asn: Swift.Int?
+  public let osVersion: Swift.String?
+  public let screenResolution: Swift.String?
+  public let rawLink: Swift.String?
+  public let tenantKey: Swift.String?
+  public var extras: [Swift.String : Swift.String] {
+    get
+  }
+  public init(matched: Swift.Bool, matchMethod: Swift.String? = nil, utmSource: Swift.String? = nil, utmCampaign: Swift.String? = nil, utmMedium: Swift.String? = nil, utmContent: Swift.String? = nil, utmTerm: Swift.String? = nil, clickId: Swift.String? = nil, attributionId: Swift.String? = nil, asn: Swift.Int? = nil, osVersion: Swift.String? = nil, screenResolution: Swift.String? = nil, rawLink: Swift.String? = nil, tenantKey: Swift.String? = nil, customParams: [Swift.String : Swift.String]? = nil)
+  public static func == (a: Colada.AttributionHandshakeResult, b: Colada.AttributionHandshakeResult) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+  public init(from decoder: any Swift.Decoder) throws
+}
+public struct DeferredDeepLink : Swift.Equatable {
+  public let extras: [Swift.String : Swift.String]
+  public init(extras: [Swift.String : Swift.String] = [:])
+  public var hasDestination: Swift.Bool {
+    get
+  }
+  public static func == (a: Colada.DeferredDeepLink, b: Colada.DeferredDeepLink) -> Swift.Bool
+}
+public struct ColadaUserInfo : Swift.Codable, Swift.Equatable {
+  public let name: Swift.String?
+  public let email: Swift.String?
+  public let phoneNumber: Swift.String?
+  public init(name: Swift.String? = nil, email: Swift.String? = nil, phoneNumber: Swift.String? = nil)
+  public static func == (a: Colada.ColadaUserInfo, b: Colada.ColadaUserInfo) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+  public init(from decoder: any Swift.Decoder) throws
+}
+public enum AttributionEventName : Swift.String, Swift.Codable {
+  case completeRegistration
+  case login
+  case purchase
+  case subscribe
+  case addToCart
+  case initiateCheckout
+  case viewContent
+  case placeAnOrder
+  case search
+  public init?(rawValue: Swift.String)
+  public typealias RawValue = Swift.String
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public struct AttributionEventMetadata : Swift.Codable {
+  public let amount: Swift.Double?
+  public let currency: Swift.String?
+  public let orderId: Swift.String?
+  public init(amount: Swift.Double? = nil, currency: Swift.String? = nil, orderId: Swift.String? = nil)
+  public static func purchase(amount: Swift.Double, currency: Swift.String, orderId: Swift.String) -> Colada.AttributionEventMetadata
+  public static func subscribe(amount: Swift.Double, currency: Swift.String) -> Colada.AttributionEventMetadata
+  public func encode(to encoder: any Swift.Encoder) throws
+  public init(from decoder: any Swift.Decoder) throws
+}
+public struct ColadaPendingEvent : Swift.Codable, Swift.Equatable, Swift.Sendable {
+  public let eventId: Swift.String
+  public let eventName: Swift.String
+  public let externalUserId: Swift.String
+  public let deviceId: Swift.String
+  public init(eventId: Swift.String, eventName: Swift.String, externalUserId: Swift.String, deviceId: Swift.String)
+  public static func == (a: Colada.ColadaPendingEvent, b: Colada.ColadaPendingEvent) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+  public init(from decoder: any Swift.Decoder) throws
+}
+public struct AttributionEventResult : Swift.Decodable {
+  public let success: Swift.Bool
+  public let eventName: Swift.String
+  public let tenantKey: Swift.String?
+  public let attributed: Swift.Bool
+  public let eventId: Swift.String?
+  public let duplicate: Swift.Bool?
+  public init(from decoder: any Swift.Decoder) throws
+}
+public enum ColadaClipboard {
+  public static func readAttributionToken() -> Swift.String?
+  public static func askUntilAllowed(every interval: Foundation.TimeInterval = 2, onAllowed: @escaping (Swift.String) -> Swift.Void)
+  public static func stopAsking()
+}
+public enum ColadaError : Swift.Error, Swift.Equatable, Swift.Sendable {
+  case deliveryFailed(attempts: Swift.Int)
+  case encodingFailed
+  case networkError
+  case missingExternalUserId
+  case backendRejected(statusCode: Swift.Int, message: Swift.String?)
+  case invalidConversionValue
+  case blockedByTrackingPrevention
+  case tokenExpired
+  case deviceIdentityUnavailable
+  case invalidConfiguration(reason: Swift.String)
+  case strictModeViolation(operation: Swift.String, underlying: Swift.String)
+  case invalidExternalUserId
+  case invalidEventMetadata(reason: Swift.String)
+  public static func == (lhs: Colada.ColadaError, rhs: Colada.ColadaError) -> Swift.Bool
+}
+public enum ColadaLogLevel : Swift.Sendable {
+  case debug
+  case info
+  case warn
+  case error
+  public static func == (a: Colada.ColadaLogLevel, b: Colada.ColadaLogLevel) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public typealias ColadaLogSink = @Sendable (Colada.ColadaLogLevel, Swift.String, (any Swift.Error)?) -> Swift.Void
+@_hasMissingDesignatedInitializers final public class ColadaSDK {
+  public static let shared: Colada.ColadaSDK
+  final public func configure(apiKey: Swift.String) async throws
+  final public func configure(apiKey: Swift.String, strictMode: Swift.Bool, debug: Swift.Bool, existingDeviceId: Swift.String? = nil, logSink: Colada.ColadaLogSink? = nil) async throws
+  @discardableResult
+  final public func handleDeepLink(_ url: Foundation.URL) async -> Colada.AttributionHandshakeResult?
+  final public func setExternalUserId(_ id: Swift.String) async throws
+  final public func clearUser() async
+  final public func handshake(clipboardToken: Swift.String? = nil, installReferrer: Swift.String? = nil, directParams: Colada.AttributionDirectParams? = nil) async throws -> Colada.AttributionHandshakeResult
+  final public var needsInitialHandshake: Swift.Bool {
+    get async
+  }
+  @discardableResult
+  final public func handshakeIfNeeded(clipboardToken: Swift.String? = nil, installReferrer: Swift.String? = nil, directParams: Colada.AttributionDirectParams? = nil) async throws -> Colada.AttributionHandshakeResult?
+  final public var lastAttribution: Colada.AttributionHandshakeResult? {
+    get async
+  }
+  final public func consumeDeferredDeepLink() async -> Colada.DeferredDeepLink?
+  final public func observeAttribution() async -> _Concurrency.AsyncStream<Colada.AttributionHandshakeResult>
+  @discardableResult
+  final public func reportEvent(_ name: Colada.AttributionEventName, metadata: Colada.AttributionEventMetadata? = nil) async throws -> Colada.AttributionEventResult
+  @discardableResult
+  final public func reportEvent(_ name: Colada.AttributionEventName, metadata: Colada.AttributionEventMetadata? = nil, eventId: Swift.String?) async throws -> Colada.AttributionEventResult
+  @discardableResult
+  final public func reportRegistration(userInfo: Colada.ColadaUserInfo? = nil) async throws -> Colada.AttributionEventResult
+  @discardableResult
+  final public func reportRegistration(userInfo: Colada.ColadaUserInfo? = nil, eventId: Swift.String?) async throws -> Colada.AttributionEventResult
+  final public var sessionToken: Colada.ColadaSessionTokenInfo? {
+    get async
+  }
+  @discardableResult
+  final public func refreshSessionToken() async throws -> Colada.ColadaSessionTokenInfo
+  final public var deviceIdentity: Swift.String {
+    get async
+  }
+  final public func reset() async
+  final public func flush() async
+  final public func pendingEvents() async -> [Colada.ColadaPendingEvent]
+  @objc deinit
+}
+public enum ColadaSKAdNetwork {
+  public static func updateConversionValue(fineValue: Swift.Int, coarseValue: Colada.ColadaSKAdNetwork.CoarseValue, lockWindow: Swift.Bool = false) async throws
+  public static func updateConversionValue(_ value: Swift.Int) async throws
+  public static func registerAppForAttributionIfNeeded()
+  public enum CoarseValue {
+    case low
+    case medium
+    case high
+    public static func == (a: Colada.ColadaSKAdNetwork.CoarseValue, b: Colada.ColadaSKAdNetwork.CoarseValue) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public struct ColadaSessionTokenInfo : Swift.Equatable {
+  public let tokenPrefix: Swift.String
+  public let expiresAt: Foundation.Date
+  public let tenantKey: Swift.String?
+  public var expiresIn: Foundation.TimeInterval {
+    get
+  }
+  public static func == (a: Colada.ColadaSessionTokenInfo, b: Colada.ColadaSessionTokenInfo) -> Swift.Bool
+}
+extension Colada.AttributionEventName : Swift.Equatable {}
+extension Colada.AttributionEventName : Swift.Hashable {}
+extension Colada.AttributionEventName : Swift.RawRepresentable {}
+extension Colada.ColadaLogLevel : Swift.Equatable {}
+extension Colada.ColadaLogLevel : Swift.Hashable {}
+extension Colada.ColadaSKAdNetwork.CoarseValue : Swift.Equatable {}
+extension Colada.ColadaSKAdNetwork.CoarseValue : Swift.Hashable {}
