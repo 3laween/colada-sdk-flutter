@@ -8,6 +8,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart';
 
@@ -30,9 +31,11 @@ class ColadaBridge {
     ColadaHostApi? hostApi,
     Stream<NativeAttribution> Function()? attributionSource,
     Stream<NativeLogRecord> Function()? logSource,
+    void Function(String line)? printer,
   })  : _hostApi = hostApi ?? ColadaHostApi(),
         _attributionSource = attributionSource ?? attributionResolved,
-        _logSource = logSource ?? logEmitted;
+        _logSource = logSource ?? logEmitted,
+        _printer = printer ?? _debugPrint;
 
   /// The bridge every `Colada` call goes through.
   static ColadaBridge instance = ColadaBridge();
@@ -55,6 +58,15 @@ class ColadaBridge {
   final Stream<NativeAttribution> Function() _attributionSource;
   final Stream<NativeLogRecord> Function() _logSource;
 
+  /// Where log lines go when `ColadaConfig.debug` is on. `debugPrint` in
+  /// production; a test seam otherwise.
+  final void Function(String line) _printer;
+
+  static void _debugPrint(String line) => debugPrint(line);
+
+  /// `ColadaConfig.debug` from the last successful [initialize].
+  bool _debug = false;
+
   StreamController<ColadaAttribution>? _attributionController;
   StreamSubscription<NativeAttribution>? _attributionSubscription;
   ColadaAttribution? _lastAttribution;
@@ -72,8 +84,19 @@ class ColadaBridge {
           // Subscribe only after the native SDK is up, so the first attribution
           // it resolves cannot be missed. Listening earlier would attach to a
           // channel with no handler on the other end.
+          _debug = config.debug;
           _ensureAttributionStarted();
           _ensureLogsStarted();
+          // Logged from Dart, not native: records the native SDK emits during
+          // its own initialize arrive before the log stream above is listening.
+          if (_debug) {
+            _emitLog(
+              const ColadaLogRecord(
+                level: ColadaLogLevel.info,
+                message: 'Colada SDK initialized.',
+              ),
+            );
+          }
         },
       );
 
@@ -183,15 +206,22 @@ class ColadaBridge {
     final controller = StreamController<ColadaLogRecord>.broadcast();
     _logController = controller;
     _logSubscription = _logSource().listen(
-      (NativeLogRecord native) {
-        if (!controller.isClosed) controller.add(logRecordFromNative(native));
-      },
+      (NativeLogRecord native) => _emitLog(logRecordFromNative(native)),
       // A failure on the diagnostic channel must never become an app-visible
       // error: this is the stream that reports problems, so it cannot be the
       // thing that fails. Dropped silently by design.
       onError: (Object _) {},
     );
     return controller;
+  }
+
+  /// Delivers [record] on `Colada.logs` and, with `ColadaConfig.debug` on, also
+  /// prints it to the console, so an integrator sees the SDK's logs without
+  /// having to listen to the stream.
+  void _emitLog(ColadaLogRecord record) {
+    if (_debug) _printer('[Colada] $record');
+    final controller = _logController;
+    if (controller != null && !controller.isClosed) controller.add(record);
   }
 
   static Stream<T> _withReplay<T>(T? cached, Stream<T> upstream) async* {
@@ -226,5 +256,6 @@ class ColadaBridge {
     _attributionController = null;
     _logController = null;
     _lastAttribution = null;
+    _debug = false;
   }
 }
