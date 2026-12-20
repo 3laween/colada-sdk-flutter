@@ -541,8 +541,11 @@ class ColadaHostApi {
     return pigeonVar_replyValue as String?;
   }
 
-  /// Associates subsequent events with a user.
-  Future<void> setUser(String externalUserId) async {
+  /// Associates subsequent events with a user, and saves the given profile
+  /// fields on them. Each field is optional; the native SDKs drop blanks and
+  /// send only values that changed.
+  Future<void> setUser(String externalUserId, String? name, String? email,
+      String? phoneNumber) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.setUser$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -550,8 +553,8 @@ class ColadaHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[externalUserId]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel
+        .send(<Object?>[externalUserId, name, email, phoneNumber]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(

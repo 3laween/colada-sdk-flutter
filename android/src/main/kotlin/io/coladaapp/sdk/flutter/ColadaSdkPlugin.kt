@@ -163,8 +163,15 @@ class ColadaSdkPlugin :
 
     // --- ColadaHostApi: identity & events (Phase 6) -------------------------
 
-    override fun setUser(externalUserId: String, callback: (Result<Unit>) -> Unit) {
-        Colada.setUser(externalUserId)
+    override fun setUser(
+        externalUserId: String,
+        name: String?,
+        email: String?,
+        phoneNumber: String?,
+        callback: (Result<Unit>) -> Unit,
+    ) {
+        // The native SDK drops blanks and sends only the fields that changed.
+        Colada.setUser(externalUserId, name, email, phoneNumber)
         callback(Result.success(Unit))
     }
 

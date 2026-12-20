@@ -159,9 +159,16 @@ abstract class ColadaHostApi {
   @async
   String? deviceId();
 
-  /// Associates subsequent events with a user.
+  /// Associates subsequent events with a user, and saves the given profile
+  /// fields on them. Each field is optional; the native SDKs drop blanks and
+  /// send only values that changed.
   @async
-  void setUser(String externalUserId);
+  void setUser(
+    String externalUserId,
+    String? name,
+    String? email,
+    String? phoneNumber,
+  );
 
   /// Clears the current user.
   ///

@@ -523,8 +523,12 @@ interface ColadaHostApi {
   fun isInitialized(callback: (Result<Boolean>) -> Unit)
   /** This device's stable Colada identifier, or null before initialize. */
   fun deviceId(callback: (Result<String?>) -> Unit)
-  /** Associates subsequent events with a user. */
-  fun setUser(externalUserId: String, callback: (Result<Unit>) -> Unit)
+  /**
+   * Associates subsequent events with a user, and saves the given profile
+   * fields on them. Each field is optional; the native SDKs drop blanks and
+   * send only values that changed.
+   */
+  fun setUser(externalUserId: String, name: String?, email: String?, phoneNumber: String?, callback: (Result<Unit>) -> Unit)
   /**
    * Clears the current user.
    *
@@ -634,7 +638,10 @@ interface ColadaHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val externalUserIdArg = args[0] as String
-            api.setUser(externalUserIdArg) { result: Result<Unit> ->
+            val nameArg = args[1] as String?
+            val emailArg = args[2] as String?
+            val phoneNumberArg = args[3] as String?
+            api.setUser(externalUserIdArg, nameArg, emailArg, phoneNumberArg) { result: Result<Unit> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MessagesPigeonUtils.wrapError(error))

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **`Colada.setUser` can save the user's profile.** New optional named parameters:
+  `Colada.setUser(id, name: …, email: …, phoneNumber: …)`. The native SDKs send only values
+  that changed, as an `UpdateUser` event, so calling it on every launch costs nothing.
+- **`CompleteRegistration` gains `userMetadata`**, optional string pairs saved on the profile.
+  Its contact fields now travel as the event's `userData`.
+- Needs native Android and iOS versions with this API. The native pins are not bumped yet.
+
 ## 0.3.1
 
 - **`debug: true` now prints the SDK's logs to the console.** Every record on `Colada.logs`
