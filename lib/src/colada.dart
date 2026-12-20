@@ -100,15 +100,36 @@ abstract final class Colada {
   /// same value your backend registers with Colada, or events will not link to
   /// their attribution.
   ///
+  /// [name], [email] and [phoneNumber] are optional. When given, they are saved
+  /// on the user's profile, so later events reach the ad platforms with them.
+  /// Only values that changed since the last call are sent, so passing the same
+  /// ones on every launch costs nothing. A value left out (or blank) leaves the
+  /// saved one unchanged. Pass [phoneNumber] in international format
+  /// (`+9665…`), unhashed.
+  ///
+  /// ```dart
+  /// await Colada.setUser(user.id, phoneNumber: user.phone, email: user.email);
+  /// ```
+  ///
   /// Throws [ColadaInvalidConfigException] if [externalUserId] is blank.
-  static Future<void> setUser(String externalUserId) async {
+  static Future<void> setUser(
+    String externalUserId, {
+    String? name,
+    String? email,
+    String? phoneNumber,
+  }) async {
     if (externalUserId.trim().isEmpty) {
       throw const ColadaInvalidConfigException(
         'externalUserId',
         'must not be blank.',
       );
     }
-    return ColadaBridge.instance.setUser(externalUserId);
+    return ColadaBridge.instance.setUser(
+      externalUserId,
+      name: name,
+      email: email,
+      phoneNumber: phoneNumber,
+    );
   }
 
   /// Clears the current user. Call on logout.
