@@ -150,6 +150,27 @@ final class CompleteRegistration extends ColadaEvent {
         if (email != null) 'email': email,
         if (userMetadata.isNotEmpty) 'userMetadata': userMetadata,
       };
+
+  /// Rejects a `userMetadata` key the backend would refuse, here in Dart, so
+  /// Android and iOS fail the same way (natively, iOS drops it and Android
+  /// throws under strictMode).
+  @override
+  void validate() {
+    super.validate();
+    for (final key in userMetadata.keys) {
+      if (key.isEmpty ||
+          key.contains(r'$') ||
+          key.contains('.') ||
+          key.contains('\u0000') ||
+          const {'__proto__', 'prototype', 'constructor'}.contains(key)) {
+        throw ColadaInvalidEventException(
+          eventName,
+          'userMetadata key "$key" is not allowed: keys must not be empty, '
+          r'contain "$", "." or a NUL, or be a prototype key.',
+        );
+      }
+    }
+  }
 }
 
 /// Fire when a user actually authenticates.
