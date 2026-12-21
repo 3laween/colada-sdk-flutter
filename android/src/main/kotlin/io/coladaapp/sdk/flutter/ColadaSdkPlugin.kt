@@ -124,7 +124,10 @@ class ColadaSdkPlugin :
                 config.existingDeviceId,
                 nativeLogSink,
             )
-            Colada.initialize(ctx, nativeConfig)
+            // The current Activity when there is one: Dart calls this after it has
+            // resumed, and the native SDK needs it to know when the app has window focus.
+            // Only the application context is kept.
+            Colada.initialize(activityBinding?.activity ?: ctx, nativeConfig)
             initialized = true
 
             // A stream subscriber that arrived before init now gets its native
