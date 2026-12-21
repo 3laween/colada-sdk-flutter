@@ -29,7 +29,7 @@ let package = Package(
         // ../Frameworks/Colada.xcframework. Change both together with
         // tool/update-ios-framework.sh; tool/check-ios-framework.sh fails CI if
         // they drift apart.
-        .package(url: "https://github.com/3laween/colada-sdk-ios.git", exact: "0.4.0"),
+        .package(url: "https://github.com/3laween/colada-sdk-ios.git", exact: "0.4.1"),
     ],
     targets: [
         .target(

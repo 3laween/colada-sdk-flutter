@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Attribution fixes on iOS and Android.
+- Native SDKs 0.4.1.
+
 ## 0.4.0
 
 - `Colada.setUser` accepts optional `name`, `email` and `phoneNumber`.
