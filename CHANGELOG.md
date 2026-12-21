@@ -1,37 +1,32 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **`Colada.setUser` can save the user's profile.** New optional named parameters:
   `Colada.setUser(id, name: …, email: …, phoneNumber: …)`. The native SDKs send only values
   that changed, as an `UpdateUser` event, so calling it on every launch costs nothing.
 - **`CompleteRegistration` gains `userMetadata`**, optional string pairs saved on the profile.
   Its contact fields now travel as the event's `userData`.
-- Needs native Android and iOS versions with this API. The native pins are not bumped yet.
-
-## 0.3.1
-
+- **Clipboard attribution reads only Colada's own link** (`https://clds.link/` plus a code),
+  and only when it is the whole clipboard text. After reading it, the SDK clears it from the
+  clipboard, unless something else was copied since.
+- **iOS: the "Allow Paste?" prompt only appears when the clipboard holds a link,** and how
+  many times a user is asked is set per app on the Colada side (once by default).
 - **`debug: true` now prints the SDK's logs to the console.** Every record on `Colada.logs`
-  is also printed with `debugPrint`, prefixed `[Colada]`, so you see them without listening to
-  the stream. With `debug: false` nothing is printed, as before.
-- **A log line when the SDK is ready:** `Colada SDK initialized.`, once `Colada.initialize`
-  completes (with `debug: true`).
-- **iOS: a log line when an event is sent:** `Purchase event sent successfully.` (with the
-  event's own name) when the backend accepts it, or `Purchase event was already sent
-  successfully.` when the backend already had it (with `debug: true`). It covers an event sent
-  straight away, not one held until `setUser` or retried later.
+  is also printed with `debugPrint`, prefixed `[Colada]`. With `debug: false` nothing is
+  printed, as before. You also see `Colada SDK initialized.` once `Colada.initialize`
+  completes, and `Purchase event sent successfully.` (with the event's own name) when an
+  event is accepted.
 - **iOS: App Store uploads no longer fail with ITMS-90208 when your app uses Swift Package
-  Manager.** Pins native iOS `Colada` 0.3.1, which ships as a dynamic framework. If you added a
-  build step that deletes `Colada.framework` from your app, **remove it before upgrading**:
-  with that step left in, the app crashes at launch.
+  Manager.** The native SDK ships as a dynamic framework. If you added a build step that
+  deletes `Colada.framework` from your app, **remove it before upgrading**: with that step
+  left in, the app crashes at launch.
 - **iOS: the native SDK now comes bundled with this plugin for CocoaPods apps.** CocoaPods
-  Trunk stopped accepting new versions on 2 December 2026, so `Colada` 0.3.1 is not on
-  CocoaPods. Apps that use CocoaPods need no change: run `pod install` after upgrading and the
-  `Colada` pod goes away. Apps that use Swift Package Manager get the same version from the
-  public Swift package, as before.
-- **iOS: the SDK's privacy manifest now reaches your app with CocoaPods.** With 0.3.0 it was
-  left out.
-- No Dart API change. Native Android stays at `colada-android` 0.3.0.
+  Trunk stopped accepting new versions on 2 December 2026. Apps that use CocoaPods need no
+  change: run `pod install` after upgrading and the `Colada` pod goes away. Apps that use
+  Swift Package Manager get the same version from the public Swift package, as before. The
+  SDK's privacy manifest now reaches your app with CocoaPods too.
+- Native SDKs: iOS `Colada` 0.4.0, Android `colada-android` 0.4.0.
 
 ## 0.3.0
 
