@@ -18,7 +18,6 @@
 
 ## 0.2.7
 
-- The SDK uses `https://api-ksa.coladaapp.io`. No integration change.
 - Replaces 0.2.6, which should not be used.
 
 ## 0.2.5
