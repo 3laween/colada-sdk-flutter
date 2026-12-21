@@ -62,7 +62,7 @@ That is the whole surface: **initialize → identify → track.**
 
 ```yaml
 dependencies:
-  colada_sdk: ^0.4.0
+  colada_sdk: ^0.4.1
 ```
 
 ## Quickstart

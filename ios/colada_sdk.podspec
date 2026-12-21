@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'colada_sdk'
-  s.version          = '0.4.0'
+  s.version          = '0.4.1'
   s.summary          = 'Flutter SDK for Colada mobile attribution and event tracking.'
   s.description      = <<-DESC
 A Flutter bridge over the native Colada iOS SDK for mobile attribution and event tracking.
