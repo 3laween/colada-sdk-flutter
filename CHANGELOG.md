@@ -2,6 +2,15 @@
 
 ## 0.3.1
 
+- **`debug: true` now prints the SDK's logs to the console.** Every record on `Colada.logs`
+  is also printed with `debugPrint`, prefixed `[Colada]`, so you see them without listening to
+  the stream. With `debug: false` nothing is printed, as before.
+- **A log line when the SDK is ready:** `Colada SDK initialized.`, once `Colada.initialize`
+  completes (with `debug: true`).
+- **iOS: a log line when an event is sent:** `Purchase event sent successfully.` (with the
+  event's own name) when the backend accepts it, or `Purchase event was already sent
+  successfully.` when the backend already had it (with `debug: true`). It covers an event sent
+  straight away, not one held until `setUser` or retried later.
 - **iOS: App Store uploads no longer fail with ITMS-90208 when your app uses Swift Package
   Manager.** Pins native iOS `Colada` 0.3.1, which ships as a dynamic framework. If you added a
   build step that deletes `Colada.framework` from your app, **remove it before upgrading**:
@@ -13,7 +22,7 @@
   public Swift package, as before.
 - **iOS: the SDK's privacy manifest now reaches your app with CocoaPods.** With 0.3.0 it was
   left out.
-- No Dart API change. Android is unchanged.
+- No Dart API change. Native Android stays at `colada-android` 0.3.0.
 
 ## 0.3.0
 

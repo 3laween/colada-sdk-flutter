@@ -254,17 +254,28 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
 
     Task {
       do {
+        let result: AttributionEventResult
         if sendAsRegistration {
           // 3. Registration routing. reportRegistration is the only call that
           //    can carry user data, and the only way name/email/phoneNumber
           //    leave the device.
-          _ = try await ColadaSDK.shared.reportRegistration(
+          result = try await ColadaSDK.shared.reportRegistration(
             userInfo: userInfo, eventId: eventId)
         } else {
-          _ = try await ColadaSDK.shared.reportEvent(
+          result = try await ColadaSDK.shared.reportEvent(
             name, metadata: Self.eventMetadata(from: metadata), eventId: eventId)
         }
-        self.onMain { completion(.success(())) }
+        // 4. The same short success line the Android SDK logs, with debug on.
+        //    `success` is false for an event held until setUser (the native SDK
+        //    already warns about that), so only a real delivery says "sent".
+        let sent =
+          result.success
+          ? Self.sentMessage(eventName: eventName, duplicate: result.duplicate == true)
+          : nil
+        self.onMain {
+          if self.debug, let sent { self.emitLog(ColadaLogLevel.info, sent) }
+          completion(.success(()))
+        }
       } catch {
         // A genuine delivery/backend failure. Tracking before setUser is NOT an
         // error anymore: the native SDK buffers-and-holds it (Android parity)
@@ -547,6 +558,14 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
 
   /// Metadata keys `reportRegistration` can carry, via `ColadaUserInfo`.
   private static let registrationKeys: Set<String> = ["name", "email", "phoneNumber"]
+
+  /// The info line logged when the backend accepts an event, worded exactly as
+  /// the Android SDK's (`EventOutbox.sentMessage`) so both platforms read the same.
+  static func sentMessage(eventName: String, duplicate: Bool) -> String {
+    duplicate
+      ? "\(eventName) event was already sent successfully."
+      : "\(eventName) event sent successfully."
+  }
 
   /// The native SDKs' limit for a caller-supplied event id, in UTF-16 code units.
   private static let maxEventIdLength = 256

@@ -45,13 +45,24 @@ class ColadaConfig {
   /// those must never reach a mobile app.
   final String publicTenantKey;
 
-  /// Enables verbose logging on `Colada.logs`.
+  /// Enables verbose logging, and prints the SDK's logs to the console.
   ///
-  /// Leave `false` in release builds. The SDK is quiet by default so it never
-  /// pollutes your console.
+  /// With this on, every record on `Colada.logs` (including the detailed
+  /// `debug` and `info` ones) is also printed with `debugPrint`, prefixed
+  /// `[Colada]`, so you don't need to listen to the stream yourself. You see,
+  /// for example, `Colada SDK initialized.` once `Colada.initialize` completes,
+  /// and `Purchase event sent successfully.` each time the backend accepts an
+  /// event (`… was already sent successfully.` when it already had it).
   ///
-  /// ⚠️ **Android only.** The native iOS SDK has no verbose-logging switch, so
-  /// on iOS this affects only the log records this package's own bridge emits.
+  /// On iOS the success line is logged for an event sent straight away. An
+  /// event that was held until `Colada.setUser`, or queued after a failed send
+  /// and delivered later, is sent without that line. On Android the success
+  /// line comes from the native SDK and needs a newer `colada-android` than
+  /// this plugin currently pins.
+  ///
+  /// Use `kDebugMode` and leave it `false` in release builds: the SDK is quiet
+  /// by default so it never pollutes your console. With it off, only `warn`
+  /// and `error` records reach `Colada.logs`, and nothing is printed.
   final bool debug;
 
   /// Turns silent degradation into loud failure.
