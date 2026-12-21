@@ -93,13 +93,12 @@ sealed class ColadaEvent {
 /// returned. Colada looks the user up by the id passed to `Colada.setUser`; if
 /// that user does not exist yet the backend returns 404 and the event is lost.
 ///
-/// **The one event that carries contact data.** The backend retains this
-/// event's entire metadata object; every other event has only its declared
-/// fields read and the rest discarded. That is why [name], [email] and
-/// [phoneNumber] are offered here and nowhere else — sending them on another
-/// event would reach the backend and be silently dropped.
+/// **Contact data.** [name], [email], [phoneNumber] and [userMetadata] are
+/// sent as the event's `userData` and saved on the user's profile, so later
+/// events reach the ad platforms with them too. To save or update them outside
+/// sign-up, pass them to `Colada.setUser` instead.
 ///
-/// All three are optional and sent raw. The backend hashes [phoneNumber] before
+/// All are optional and sent raw. The backend hashes [phoneNumber] before
 /// forwarding to ad platforms.
 ///
 /// ```dart
@@ -118,6 +117,7 @@ final class CompleteRegistration extends ColadaEvent {
     this.name,
     this.email,
     this.phoneNumber,
+    this.userMetadata = const <String, String>{},
     this.extras = const <String, Object?>{},
   });
 
@@ -129,6 +129,10 @@ final class CompleteRegistration extends ColadaEvent {
 
   /// The user's phone number, raw. The backend hashes it before forwarding.
   final String? phoneNumber;
+
+  /// Extra string pairs saved on the user's profile, e.g. `{'plan': 'gold'}`.
+  /// Keys must not be empty or contain `$` or `.`.
+  final Map<String, String> userMetadata;
 
   /// Additional fields to retain against this event.
   final Map<String, Object?> extras;
@@ -144,7 +148,29 @@ final class CompleteRegistration extends ColadaEvent {
         if (phoneNumber != null) 'phoneNumber': phoneNumber,
         if (name != null) 'name': name,
         if (email != null) 'email': email,
+        if (userMetadata.isNotEmpty) 'userMetadata': userMetadata,
       };
+
+  /// Rejects a `userMetadata` key the backend would refuse, here in Dart, so
+  /// Android and iOS fail the same way (natively, iOS drops it and Android
+  /// throws under strictMode).
+  @override
+  void validate() {
+    super.validate();
+    for (final key in userMetadata.keys) {
+      if (key.isEmpty ||
+          key.contains(r'$') ||
+          key.contains('.') ||
+          key.contains('\u0000') ||
+          const {'__proto__', 'prototype', 'constructor'}.contains(key)) {
+        throw ColadaInvalidEventException(
+          eventName,
+          'userMetadata key "$key" is not allowed: keys must not be empty, '
+          r'contain "$", "." or a NUL, or be a prototype key.',
+        );
+      }
+    }
+  }
 }
 
 /// Fire when a user actually authenticates.

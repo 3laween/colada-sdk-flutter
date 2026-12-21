@@ -110,8 +110,16 @@ class ColadaBridge {
   // ----------------------------------------------------------------- identity
 
   /// See `Colada.setUser`.
-  Future<void> setUser(String externalUserId) =>
-      _guard('setUser', () => _hostApi.setUser(externalUserId));
+  Future<void> setUser(
+    String externalUserId, {
+    String? name,
+    String? email,
+    String? phoneNumber,
+  }) =>
+      _guard(
+        'setUser',
+        () => _hostApi.setUser(externalUserId, name, email, phoneNumber),
+      );
 
   /// See `Colada.clearUser`.
   Future<void> clearUser() => _guard('clearUser', () => _hostApi.clearUser());

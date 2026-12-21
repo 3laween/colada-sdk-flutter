@@ -515,8 +515,10 @@ protocol ColadaHostApi {
   func isInitialized(completion: @escaping (Result<Bool, Error>) -> Void)
   /// This device's stable Colada identifier, or null before initialize.
   func deviceId(completion: @escaping (Result<String?, Error>) -> Void)
-  /// Associates subsequent events with a user.
-  func setUser(externalUserId: String, completion: @escaping (Result<Void, Error>) -> Void)
+  /// Associates subsequent events with a user, and saves the given profile
+  /// fields on them. Each field is optional; the native SDKs drop blanks and
+  /// send only values that changed.
+  func setUser(externalUserId: String, name: String?, email: String?, phoneNumber: String?, completion: @escaping (Result<Void, Error>) -> Void)
   /// Clears the current user.
   ///
   /// Maps to `clearUser()` on Android and `setExternalUserId(nil)` on iOS.
@@ -610,13 +612,18 @@ class ColadaHostApiSetup {
     } else {
       deviceIdChannel.setMessageHandler(nil)
     }
-    /// Associates subsequent events with a user.
+    /// Associates subsequent events with a user, and saves the given profile
+    /// fields on them. Each field is optional; the native SDKs drop blanks and
+    /// send only values that changed.
     let setUserChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.setUser\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       setUserChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
         let externalUserIdArg = args[0] as! String
-        api.setUser(externalUserId: externalUserIdArg) { result in
+        let nameArg: String? = nilOrValue(args[1])
+        let emailArg: String? = nilOrValue(args[2])
+        let phoneNumberArg: String? = nilOrValue(args[3])
+        api.setUser(externalUserId: externalUserIdArg, name: nameArg, email: emailArg, phoneNumber: phoneNumberArg) { result in
           switch result {
           case .success:
             reply(wrapResult(nil))

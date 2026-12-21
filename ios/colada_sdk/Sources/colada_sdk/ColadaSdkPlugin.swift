@@ -167,14 +167,22 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
 
   // MARK: - ColadaHostApi: identity and events (Phase 10)
 
-  func setUser(externalUserId: String, completion: @escaping (Result<Void, Error>) -> Void) {
+  func setUser(
+    externalUserId: String,
+    name: String?,
+    email: String?,
+    phoneNumber: String?,
+    completion: @escaping (Result<Void, Error>) -> Void
+  ) {
     Task {
       do {
         // `setExternalUserId(_:)` is now non-optional and `throws`: a blank id
         // is rejected. Dart already guarantees a non-blank id, and in the
         // non-strict native config a rejection is logged-and-swallowed rather
         // than thrown, but the throwing signature is handled here regardless.
-        try await ColadaSDK.shared.setExternalUserId(externalUserId)
+        // The native SDK drops blanks and sends only the fields that changed.
+        try await ColadaSDK.shared.setExternalUserId(
+          externalUserId, name: name, email: email, phoneNumber: phoneNumber)
         self.onMain { completion(.success(())) }
       } catch {
         self.onMain { completion(.failure(self.mapNativeError(error))) }
@@ -256,9 +264,8 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
       do {
         let result: AttributionEventResult
         if sendAsRegistration {
-          // 3. Registration routing. reportRegistration is the only call that
-          //    can carry user data, and the only way name/email/phoneNumber
-          //    leave the device.
+          // 3. Registration routing. reportRegistration sends name, email,
+          //    phoneNumber and userMetadata as the event's userData.
           result = try await ColadaSDK.shared.reportRegistration(
             userInfo: userInfo, eventId: eventId)
         } else {
@@ -550,14 +557,12 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
 
   /// Metadata keys the native `AttributionEventMetadata` can carry.
   ///
-  /// Deliberately not `phoneNumber`: the backend accepts it there, but the
-  /// native SDK dropped it from this struct on privacy grounds and its privacy
-  /// manifest no longer declares it. On a registration it still travels, via
-  /// `ColadaUserInfo`.
+  /// Contact fields are not among them: on iOS they travel only on a
+  /// registration (via `ColadaUserInfo`) or through `setExternalUserId`.
   private static let metadataKeys: Set<String> = ["amount", "currency", "orderId"]
 
   /// Metadata keys `reportRegistration` can carry, via `ColadaUserInfo`.
-  private static let registrationKeys: Set<String> = ["name", "email", "phoneNumber"]
+  private static let registrationKeys: Set<String> = ["name", "email", "phoneNumber", "userMetadata"]
 
   /// The info line logged when the backend accepts an event, worded exactly as
   /// the Android SDK's (`EventOutbox.sentMessage`) so both platforms read the same.
@@ -576,8 +581,10 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
     let name = string(metadata, "name")
     let email = string(metadata, "email")
     let phoneNumber = string(metadata, "phoneNumber")
-    if name == nil, email == nil, phoneNumber == nil { return nil }
-    return ColadaUserInfo(name: name, email: email, phoneNumber: phoneNumber)
+    let userMetadata = stringPairs(metadata, "userMetadata")
+    if name == nil, email == nil, phoneNumber == nil, userMetadata.isEmpty { return nil }
+    return ColadaUserInfo(
+      name: name, email: email, phoneNumber: phoneNumber, userMetadata: userMetadata)
   }
 
   /// Builds the native metadata struct, or nil when nothing maps onto it.
@@ -595,6 +602,18 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
   }
 
   /// Reads a String, or nil if absent, null, or another type.
+  /// Reads a map of string pairs, keeping only string keys and values: the
+  /// backend rejects any other type in `userMetadata`. The standard codec hands
+  /// a nested Dart map over with `AnyHashable` keys.
+  private static func stringPairs(_ metadata: [String: Any?], _ key: String) -> [String: String] {
+    guard let wrapped = metadata[key], let raw = wrapped as? [AnyHashable: Any] else { return [:] }
+    var pairs: [String: String] = [:]
+    for (rawKey, rawValue) in raw {
+      if let pairKey = rawKey as? String, let value = rawValue as? String { pairs[pairKey] = value }
+    }
+    return pairs
+  }
+
   private static func string(_ metadata: [String: Any?], _ key: String) -> String? {
     guard let wrapped = metadata[key] else { return nil }
     return wrapped as? String
