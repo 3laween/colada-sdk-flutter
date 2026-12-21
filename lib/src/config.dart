@@ -56,7 +56,9 @@ class ColadaConfig {
   ///
   /// On iOS the success line is logged for an event sent straight away. An
   /// event that was held until `Colada.setUser`, or queued after a failed send
-  /// and delivered later, is sent without that line.
+  /// and delivered later, is sent without that line. On Android the success
+  /// line comes from the native SDK and needs a newer `colada-android` than
+  /// this plugin currently pins.
   ///
   /// Use `kDebugMode` and leave it `false` in release builds: the SDK is quiet
   /// by default so it never pollutes your console. With it off, only `warn`
