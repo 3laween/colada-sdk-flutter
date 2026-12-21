@@ -2,31 +2,14 @@
 
 ## 0.4.0
 
-- **`Colada.setUser` can save the user's profile.** New optional named parameters:
-  `Colada.setUser(id, name: …, email: …, phoneNumber: …)`. The native SDKs send only values
-  that changed, as an `UpdateUser` event, so calling it on every launch costs nothing.
-- **`CompleteRegistration` gains `userMetadata`**, optional string pairs saved on the profile.
-  Its contact fields now travel as the event's `userData`.
-- **Clipboard attribution reads only Colada's own link** (`https://clds.link/` plus a code),
-  and only when it is the whole clipboard text. After reading it, the SDK clears it from the
-  clipboard, unless something else was copied since.
-- **iOS: the "Allow Paste?" prompt only appears when the clipboard holds a link,** and how
-  many times a user is asked is set per app on the Colada side (once by default).
-- **`debug: true` now prints the SDK's logs to the console.** Every record on `Colada.logs`
-  is also printed with `debugPrint`, prefixed `[Colada]`. With `debug: false` nothing is
-  printed, as before. You also see `Colada SDK initialized.` once `Colada.initialize`
-  completes, and `Purchase event sent successfully.` (with the event's own name) when an
-  event is accepted.
-- **iOS: App Store uploads no longer fail with ITMS-90208 when your app uses Swift Package
-  Manager.** The native SDK ships as a dynamic framework. If you added a build step that
-  deletes `Colada.framework` from your app, **remove it before upgrading**: with that step
-  left in, the app crashes at launch.
-- **iOS: the native SDK now comes bundled with this plugin for CocoaPods apps.** CocoaPods
-  Trunk stopped accepting new versions on 2 December 2026. Apps that use CocoaPods need no
-  change: run `pod install` after upgrading and the `Colada` pod goes away. Apps that use
-  Swift Package Manager get the same version from the public Swift package, as before. The
-  SDK's privacy manifest now reaches your app with CocoaPods too.
-- Native SDKs: iOS `Colada` 0.4.0, Android `colada-android` 0.4.0.
+- `Colada.setUser` accepts optional `name`, `email` and `phoneNumber`.
+- `CompleteRegistration` accepts optional `userMetadata`.
+- `debug: true` prints the SDK's logs to the console.
+- iOS: fixes App Store upload error ITMS-90208 with Swift Package Manager. Remove any build
+  step that deletes `Colada.framework` before upgrading.
+- iOS: the native SDK is bundled with the plugin for CocoaPods apps. Run `pod install` after
+  upgrading.
+- Native SDKs 0.4.0.
 
 ## 0.3.0
 
