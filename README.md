@@ -62,7 +62,7 @@ That is the whole surface: **initialize → identify → track.**
 
 ```yaml
 dependencies:
-  colada_sdk: ^0.4.2
+  colada_sdk: ^0.4.3
 ```
 
 ## Quickstart
@@ -71,8 +71,7 @@ The pattern below mirrors a real production integration: **initialize once, then
 route every call through a thin wrapper that never throws** — attribution and
 analytics should never block or crash a user flow.
 
-**1. Initialize before `runApp`, with a timeout.** The SDK collects install
-signals that are only briefly available at launch, so initialize as the first
+**1. Initialize before `runApp`, with a timeout.** Initialize as the first
 thing in `main()`. Bound it, so a slow native start can never hold up your app.
 Replace `pk_live_…` with your public tenant key.
 
@@ -173,12 +172,12 @@ await Colada.track(
 
 **Give every event its own id.** Use the id your other integration sent for *that same*
 event — its purchase id for the purchase, its registration id for the registration — and
-pass nothing for an event it doesn't send. Colada also uses the id to spot duplicates, so
-reusing one id for two different events makes the backend drop the second one.
+pass nothing for an event it doesn't send. Reusing one id
+for two different events drops the second one.
 
 `eventId` is optional — omit it and nothing changes. It is trimmed and a blank
-value is ignored; an id longer than 256 characters is not sent (the native SDK
-logs a warning, or throws in `strictMode`).
+value is ignored; an id longer than 256 characters is not sent (a warning is
+logged, or the call throws in `strictMode`).
 
 Deep links need no setup beyond declaring your URL scheme — the plugin forwards
 what the OS delivers, so first-install and re-engagement attribution happens on

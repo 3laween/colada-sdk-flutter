@@ -3,38 +3,32 @@ library;
 
 import 'package:meta/meta.dart';
 
-/// Which strategy resolved an attribution, with the accuracy Colada's backend
-/// reports for each.
-///
-/// Useful for diagnosing why a campaign looks under-attributed.
+/// How an attribution was matched.
 enum ColadaMatchMethod {
-  /// Parameters read straight off the deep link. 100% accurate.
+  /// A match from a deep link.
   directDeeplink('direct_deeplink'),
 
-  /// Google Play Install Referrer. 100% accurate. Android only.
+  /// A match from Google Play. Android only.
   playReferrer('play_referrer'),
 
-  /// Click id recovered from the system clipboard. ~95% accurate.
+  /// A matched install.
   clipboard('clipboard'),
 
-  /// IP + ASN + OS version + screen fingerprint. 60–70% accurate.
+  /// A matched install.
   probabilistic('probabilistic'),
 
   /// No match — an organic install.
   none('none'),
 
-  /// The backend reported a strategy this SDK version does not know about.
-  ///
-  /// Never treat this as an error. It exists so an older SDK in the field
-  /// degrades gracefully when the backend adds a strategy, instead of failing.
+  /// A value this SDK version does not know. Not an error.
   unknown('unknown');
 
   const ColadaMatchMethod(this.wireValue);
 
-  /// Value as sent by the backend.
+  /// The raw value.
   final String wireValue;
 
-  /// Maps a backend value, falling back to [unknown] rather than throwing.
+  /// Maps a raw value, falling back to [unknown] rather than throwing.
   static ColadaMatchMethod fromWire(String? value) {
     if (value == null) return ColadaMatchMethod.unknown;
     final lowered = value.toLowerCase();
@@ -76,22 +70,13 @@ class ColadaDeferredDeepLink {
     );
   }
 
-  /// The destination, as a single string map — the only surface for it.
-  ///
-  /// Colada's own fields appear here under the keys `storeId`, `menuItemId` and
-  /// `isCoffeeSubscription` (the last as `'true'`/`'false'`) when the campaign
-  /// carried them, alongside any tenant-specific destination fields. There are
-  /// no typed destination properties anymore — read `extras['storeId']`. Both
-  /// platforms populate this identically for the same campaign.
+  /// The destination, as a string map, for example `extras['storeId']`.
   final Map<String, String> extras;
 
   /// True when there is genuinely somewhere to navigate.
   ///
-  /// Check this before navigating: a link can resolve with no destination at
-  /// all, in which case the correct behaviour is to leave the user where they
-  /// are. The coffee-subscription flag alone is NOT a destination — it
-  /// qualifies one — so `isCoffeeSubscription` is the one key that does not
-  /// count; any other key does.
+  /// Check this before navigating: a link can have no destination, in which case
+  /// leave the user where they are.
   bool get hasDestination =>
       extras.keys.any((String key) => key != 'isCoffeeSubscription');
 
@@ -192,7 +177,7 @@ class ColadaAttribution {
   /// `false` is an ordinary organic install, not a failure.
   final bool matched;
 
-  /// How it resolved. See [ColadaMatchMethod] for accuracy per strategy.
+  /// How it was matched.
   final ColadaMatchMethod matchMethod;
 
   /// Ad platform that drove the install, e.g. `instagram`, `tiktok`.
@@ -213,13 +198,12 @@ class ColadaAttribution {
   /// Ad-platform click identifier (`fbclid`, `ttclid`, `gclid` or `sccid`).
   final String? clickId;
 
-  /// Colada's internal record id.
+  /// Colada's id for this attribution.
   ///
-  /// Useful when reporting a problem to Colada support; you are not required to
-  /// do anything with it.
+  /// Useful when reporting a problem to Colada support.
   final String? attributionId;
 
-  /// Tenant this install belongs to.
+  /// The Colada account this install belongs to.
   final String? tenantKey;
 
   /// Where to send the user on first open, if the campaign specified a
@@ -230,14 +214,7 @@ class ColadaAttribution {
   /// would re-navigate a returning user.
   final ColadaDeferredDeepLink? deferredDeepLink;
 
-  /// The campaign destination and any tenant params, as a string map.
-  ///
-  /// The same map [deferredDeepLink] exposes: `storeId`, `menuItemId` and
-  /// `isCoffeeSubscription` appear here under those keys when the campaign
-  /// carried them, plus any tenant-specific fields, so a backend addition is
-  /// readable without upgrading the SDK. Populated identically on both
-  /// platforms for the same campaign. (Typed `Object?` for API stability; the
-  /// values are strings.)
+  /// The campaign destination, as a string map.
   final Map<String, Object?> extras;
 
   /// Flat representation, for forwarding into your own analytics or logs.

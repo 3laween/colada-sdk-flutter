@@ -100,12 +100,6 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-/// Configuration handed to the native SDK at startup.
-///
-/// `debug`, `strictMode` and `existingDeviceId` have no native equivalent on
-/// iOS. They still cross, because the iOS bridge holds them itself: they decide
-/// whether an unsupported capability warns or throws, and whether the bridge
-/// emits verbose log records.
 class NativeConfig {
   NativeConfig({
     required this.publicTenantKey,
@@ -177,14 +171,6 @@ class NativeConfig {
   }
 }
 
-/// Deferred deep-link target.
-///
-/// The destination is carried entirely in [extras]. Both native SDKs now expose
-/// the deferred deep link as a single `Map<String, String>`: `storeId`,
-/// `menuItemId` and `isCoffeeSubscription` appear there under those exact keys
-/// when present, alongside any tenant-specific destination fields. There are no
-/// typed destination properties anymore, so the Dart layer sees one shape on
-/// both platforms.
 class NativeDeferredDeepLink {
   NativeDeferredDeepLink({
     required this.extras,
@@ -231,13 +217,6 @@ class NativeDeferredDeepLink {
   }
 }
 
-/// A resolved attribution.
-///
-/// `matchMethod` is the raw backend string — see the note at the top of this
-/// file. `extras` carries the campaign destination and any tenant params as a
-/// string map — the same map [deferredDeepLink] exposes — so a backend field
-/// neither SDK models is still readable. (It is typed `Object?` here only to
-/// keep the public Dart model's `extras` type stable; both SDKs send strings.)
 class NativeAttribution {
   NativeAttribution({
     required this.matched,
@@ -350,11 +329,6 @@ class NativeAttribution {
   }
 }
 
-/// One diagnostic log record.
-///
-/// `level` is a String for the same reason `matchMethod` is — an unrecognised
-/// level must degrade, never throw, because this is the channel that reports
-/// problems and it cannot be the thing that fails.
 class NativeLogRecord {
   NativeLogRecord({
     required this.level,
@@ -457,12 +431,6 @@ class _PigeonCodec extends StandardMessageCodec {
 const StandardMethodCodec pigeonMethodCodec =
     StandardMethodCodec(_PigeonCodec());
 
-/// Calls from Dart into the native SDK.
-///
-/// Every method is `@async`: the iOS SDK is actor-isolated and genuinely
-/// asynchronous, and Android must not block the platform thread. Errors are
-/// raised natively with a Colada error code, which the Dart layer maps back to
-/// the typed exceptions in `lib/src/exceptions.dart`.
 class ColadaHostApi {
   /// Constructor for [ColadaHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -478,7 +446,6 @@ class ColadaHostApi {
 
   final String pigeonVar_messageChannelSuffix;
 
-  /// Starts the native SDK. Argument validation has already happened in Dart.
   Future<void> initialize(NativeConfig config) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.initialize$pigeonVar_messageChannelSuffix';
@@ -498,10 +465,6 @@ class ColadaHostApi {
     );
   }
 
-  /// Whether the native SDK is running.
-  ///
-  /// On iOS there is no native equivalent, so the bridge reports its own flag,
-  /// set once `configure()` returns without throwing.
   Future<bool> isInitialized() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.isInitialized$pigeonVar_messageChannelSuffix';
@@ -521,7 +484,6 @@ class ColadaHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
-  /// This device's stable Colada identifier, or null before initialize.
   Future<String?> deviceId() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.deviceId$pigeonVar_messageChannelSuffix';
@@ -541,9 +503,6 @@ class ColadaHostApi {
     return pigeonVar_replyValue as String?;
   }
 
-  /// Associates subsequent events with a user, and saves the given profile
-  /// fields on them. Each field is optional; the native SDKs drop blanks and
-  /// send only values that changed.
   Future<void> setUser(String externalUserId, String? name, String? email,
       String? phoneNumber) async {
     final pigeonVar_channelName =
@@ -564,9 +523,6 @@ class ColadaHostApi {
     );
   }
 
-  /// Clears the current user.
-  ///
-  /// Maps to `clearUser()` on Android and `setExternalUserId(nil)` on iOS.
   Future<void> clearUser() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.clearUser$pigeonVar_messageChannelSuffix';
@@ -585,22 +541,6 @@ class ColadaHostApi {
     );
   }
 
-  /// Reports an event by wire name plus a flat metadata map.
-  ///
-  /// This shape is deliberate: the native Android SDK already exposes
-  /// `track(eventName, metadata)` and `ColadaEvent.of(name, map)` built for
-  /// exactly this, so the bridge reuses its validation rather than duplicating
-  /// it. The iOS bridge does more work here — it maps the name onto the fixed
-  /// `AttributionEventName` enum, splits the metadata into the native SDK's
-  /// fixed struct, routes a registration carrying user data to
-  /// `reportRegistration`, and reports any key it could not transmit.
-  ///
-  /// `eventId` is the optional caller-supplied deduplication id (the id another
-  /// integration — the app's own pixel, or your store platform — already
-  /// sent the same event to the ad platforms with). Null means "not supplied".
-  /// Dart only trims it and maps blank to null; the length rule, the warning
-  /// and the strict-mode error all belong to the native SDKs, so both
-  /// platforms behave exactly as their native integrations do.
   Future<void> track(
       String eventName, Map<String, Object?> metadata, String? eventId) async {
     final pigeonVar_channelName =
@@ -621,7 +561,6 @@ class ColadaHostApi {
     );
   }
 
-  /// Requests immediate delivery of queued events.
   Future<void> flush() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.flush$pigeonVar_messageChannelSuffix';
@@ -640,7 +579,6 @@ class ColadaHostApi {
     );
   }
 
-  /// The attribution resolved so far, or null.
   Future<NativeAttribution?> currentAttribution() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.currentAttribution$pigeonVar_messageChannelSuffix';
@@ -660,7 +598,6 @@ class ColadaHostApi {
     return pigeonVar_replyValue as NativeAttribution?;
   }
 
-  /// Consumes the pending deferred deep link. Returns null on a second call.
   Future<NativeDeferredDeepLink?> consumeDeferredDeepLink() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.consumeDeferredDeepLink$pigeonVar_messageChannelSuffix';
@@ -680,10 +617,6 @@ class ColadaHostApi {
     return pigeonVar_replyValue as NativeDeferredDeepLink?;
   }
 
-  /// Reports a deep link.
-  ///
-  /// Normally called by the plugin itself; only reaches here from Dart when the
-  /// host opted out of automatic forwarding.
   Future<void> handleDeepLink(String url) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.colada_sdk.ColadaHostApi.handleDeepLink$pigeonVar_messageChannelSuffix';
@@ -704,14 +637,6 @@ class ColadaHostApi {
   }
 }
 
-/// Streams from native into Dart.
-///
-/// Both replay their most recent value to a new listener, because both native
-/// SDKs do: attribution typically resolves before any UI is ready to subscribe,
-/// and without the replay a deferred deep link would work on a slow network and
-/// fail on a fast one.
-/// Attribution results, as they resolve.
-///
 /// Returns a broadcast [Stream] of events from the `attributionResolved` event channel.
 ///
 /// Each call to this method creates a new [EventChannel], so it should
@@ -732,12 +657,6 @@ Stream<NativeAttribution> attributionResolved({String instanceName = ''}) {
   });
 }
 
-/// Diagnostic log records.
-///
-/// Both native SDKs now expose a log sink the bridge registers at
-/// `configure`, so records come from the native SDK on Android and iOS alike,
-/// plus the bridge's own records on each.
-///
 /// Returns a broadcast [Stream] of events from the `logEmitted` event channel.
 ///
 /// Each call to this method creates a new [EventChannel], so it should

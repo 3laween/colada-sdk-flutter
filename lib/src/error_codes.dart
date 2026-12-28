@@ -1,53 +1,37 @@
-/// The error-code vocabulary shared by Dart, Kotlin and Swift.
-///
-/// A native bridge reports a failure by completing its Pigeon callback with an
-/// error whose *code* is one of these strings. The Dart side maps the code back
-/// to a typed [ColadaException] — see `exception_mapper.dart`.
-///
-/// ⚠️ **These strings are a three-language contract.** The Kotlin and Swift
-/// bridges declare matching constants (`ColadaErrorCode` in each), and
-/// `error_codes_test.dart` asserts this list is complete. Changing a value here
-/// without changing both native constants silently turns a typed exception into
-/// a generic one — the failure still surfaces, but loses its type, which is the
-/// whole point of the hierarchy.
+/// Error codes reported by the SDK.
 library;
 
-/// Codes a native bridge may report.
+/// The error codes.
 abstract final class ColadaErrorCode {
-  /// A method was called before the native SDK finished starting.
+  /// A method was called before the SDK finished starting.
   static const String notInitialized = 'colada/not-initialized';
 
-  /// The configuration was rejected by the native SDK.
-  ///
-  /// Rare: Dart validates the config before it crosses. Reaching this means
-  /// the Dart and native validators disagree, which is a bug worth surfacing.
+  /// The configuration was rejected by the SDK.
   static const String invalidConfig = 'colada/invalid-config';
 
-  /// The event was rejected by the native SDK.
-  ///
-  /// Rare, for the same reason as [invalidConfig].
+  /// The event was rejected by the SDK.
   static const String invalidEvent = 'colada/invalid-event';
 
   /// An event was tracked before the user was identified. iOS only.
   static const String missingUser = 'colada/missing-user';
 
-  /// The backend rejected the request and retrying cannot help.
+  /// The request was rejected.
   ///
   /// `details` carries `{'statusCode': int, 'serverMessage': String?}`.
   static const String backendRejected = 'colada/backend-rejected';
 
-  /// Delivery was attempted, retried, and failed every time.
+  /// Delivery failed.
   ///
   /// `details` carries `{'attempts': int}`.
   static const String deliveryFailed = 'colada/delivery-failed';
 
-  /// The request could not reach the backend at all.
+  /// The request could not be sent.
   static const String network = 'colada/network';
 
-  /// The session token expired and could not be renewed.
+  /// The session expired.
   static const String tokenExpired = 'colada/token-expired';
 
-  /// The device identity could not be read from secure storage. iOS only.
+  /// The device identity could not be read. iOS only.
   static const String deviceIdentityUnavailable =
       'colada/device-identity-unavailable';
 

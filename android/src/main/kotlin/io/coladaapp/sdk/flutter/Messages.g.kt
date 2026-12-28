@@ -196,16 +196,7 @@ class FlutterError (
   val details: Any? = null
 ) : RuntimeException()
 
-/**
- * Configuration handed to the native SDK at startup.
- *
- * `debug`, `strictMode` and `existingDeviceId` have no native equivalent on
- * iOS. They still cross, because the iOS bridge holds them itself: they decide
- * whether an unsupported capability warns or throws, and whether the bridge
- * emits verbose log records.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
+/** Generated class from Pigeon that represents data sent in messages. */
 data class NativeConfig (
   val publicTenantKey: String,
   val debug: Boolean,
@@ -258,18 +249,7 @@ data class NativeConfig (
   }
 }
 
-/**
- * Deferred deep-link target.
- *
- * The destination is carried entirely in [extras]. Both native SDKs now expose
- * the deferred deep link as a single `Map<String, String>`: `storeId`,
- * `menuItemId` and `isCoffeeSubscription` appear there under those exact keys
- * when present, alongside any tenant-specific destination fields. There are no
- * typed destination properties anymore, so the Dart layer sees one shape on
- * both platforms.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
+/** Generated class from Pigeon that represents data sent in messages. */
 data class NativeDeferredDeepLink (
   val extras: Map<String, String>
 )
@@ -306,17 +286,7 @@ data class NativeDeferredDeepLink (
   }
 }
 
-/**
- * A resolved attribution.
- *
- * `matchMethod` is the raw backend string — see the note at the top of this
- * file. `extras` carries the campaign destination and any tenant params as a
- * string map — the same map [deferredDeepLink] exposes — so a backend field
- * neither SDK models is still readable. (It is typed `Object?` here only to
- * keep the public Dart model's `extras` type stable; both SDKs send strings.)
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
+/** Generated class from Pigeon that represents data sent in messages. */
 data class NativeAttribution (
   val matched: Boolean,
   val matchMethod: String? = null,
@@ -397,15 +367,7 @@ data class NativeAttribution (
   }
 }
 
-/**
- * One diagnostic log record.
- *
- * `level` is a String for the same reason `matchMethod` is — an unrecognised
- * level must degrade, never throw, because this is the channel that reports
- * problems and it cannot be the thing that fails.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
+/** Generated class from Pigeon that represents data sent in messages. */
 data class NativeLogRecord (
   val level: String,
   val message: String,
@@ -501,71 +463,17 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
 val MessagesPigeonMethodCodec = StandardMethodCodec(MessagesPigeonCodec())
 
 
-/**
- * Calls from Dart into the native SDK.
- *
- * Every method is `@async`: the iOS SDK is actor-isolated and genuinely
- * asynchronous, and Android must not block the platform thread. Errors are
- * raised natively with a Colada error code, which the Dart layer maps back to
- * the typed exceptions in `lib/src/exceptions.dart`.
- *
- * Generated interface from Pigeon that represents a handler of messages from Flutter.
- */
+/** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface ColadaHostApi {
-  /** Starts the native SDK. Argument validation has already happened in Dart. */
   fun initialize(config: NativeConfig, callback: (Result<Unit>) -> Unit)
-  /**
-   * Whether the native SDK is running.
-   *
-   * On iOS there is no native equivalent, so the bridge reports its own flag,
-   * set once `configure()` returns without throwing.
-   */
   fun isInitialized(callback: (Result<Boolean>) -> Unit)
-  /** This device's stable Colada identifier, or null before initialize. */
   fun deviceId(callback: (Result<String?>) -> Unit)
-  /**
-   * Associates subsequent events with a user, and saves the given profile
-   * fields on them. Each field is optional; the native SDKs drop blanks and
-   * send only values that changed.
-   */
   fun setUser(externalUserId: String, name: String?, email: String?, phoneNumber: String?, callback: (Result<Unit>) -> Unit)
-  /**
-   * Clears the current user.
-   *
-   * Maps to `clearUser()` on Android and `setExternalUserId(nil)` on iOS.
-   */
   fun clearUser(callback: (Result<Unit>) -> Unit)
-  /**
-   * Reports an event by wire name plus a flat metadata map.
-   *
-   * This shape is deliberate: the native Android SDK already exposes
-   * `track(eventName, metadata)` and `ColadaEvent.of(name, map)` built for
-   * exactly this, so the bridge reuses its validation rather than duplicating
-   * it. The iOS bridge does more work here — it maps the name onto the fixed
-   * `AttributionEventName` enum, splits the metadata into the native SDK's
-   * fixed struct, routes a registration carrying user data to
-   * `reportRegistration`, and reports any key it could not transmit.
-   *
-   * `eventId` is the optional caller-supplied deduplication id (the id another
-   * integration — the app's own pixel, or your store platform — already
-   * sent the same event to the ad platforms with). Null means "not supplied".
-   * Dart only trims it and maps blank to null; the length rule, the warning
-   * and the strict-mode error all belong to the native SDKs, so both
-   * platforms behave exactly as their native integrations do.
-   */
   fun track(eventName: String, metadata: Map<String, Any?>, eventId: String?, callback: (Result<Unit>) -> Unit)
-  /** Requests immediate delivery of queued events. */
   fun flush(callback: (Result<Unit>) -> Unit)
-  /** The attribution resolved so far, or null. */
   fun currentAttribution(callback: (Result<NativeAttribution?>) -> Unit)
-  /** Consumes the pending deferred deep link. Returns null on a second call. */
   fun consumeDeferredDeepLink(callback: (Result<NativeDeferredDeepLink?>) -> Unit)
-  /**
-   * Reports a deep link.
-   *
-   * Normally called by the plugin itself; only reaches here from Dart when the
-   * host opted out of automatic forwarding.
-   */
   fun handleDeepLink(url: String, callback: (Result<Unit>) -> Unit)
 
   companion object {
@@ -804,14 +712,6 @@ class PigeonEventSink<T>(private val sink: EventChannel.EventSink) {
   }
 }
       
-/**
- * Streams from native into Dart.
- *
- * Both replay their most recent value to a new listener, because both native
- * SDKs do: attribution typically resolves before any UI is ready to subscribe,
- * and without the replay a deferred deep link would work on a slow network and
- * fail on a fast one.
- */
 abstract class AttributionResolvedStreamHandler : MessagesPigeonEventChannelWrapper<NativeAttribution> {
   companion object {
     fun register(messenger: BinaryMessenger, streamHandler: AttributionResolvedStreamHandler, instanceName: String = "") {

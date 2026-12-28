@@ -188,13 +188,6 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
-/// Configuration handed to the native SDK at startup.
-///
-/// `debug`, `strictMode` and `existingDeviceId` have no native equivalent on
-/// iOS. They still cross, because the iOS bridge holds them itself: they decide
-/// whether an unsupported capability warns or throws, and whether the bridge
-/// emits verbose log records.
-///
 /// Generated class from Pigeon that represents data sent in messages.
 struct NativeConfig: Hashable, CustomStringConvertible {
   var publicTenantKey: String
@@ -250,15 +243,6 @@ struct NativeConfig: Hashable, CustomStringConvertible {
   }
 }
 
-/// Deferred deep-link target.
-///
-/// The destination is carried entirely in [extras]. Both native SDKs now expose
-/// the deferred deep link as a single `Map<String, String>`: `storeId`,
-/// `menuItemId` and `isCoffeeSubscription` appear there under those exact keys
-/// when present, alongside any tenant-specific destination fields. There are no
-/// typed destination properties anymore, so the Dart layer sees one shape on
-/// both platforms.
-///
 /// Generated class from Pigeon that represents data sent in messages.
 struct NativeDeferredDeepLink: Hashable, CustomStringConvertible {
   var extras: [String: String]
@@ -294,14 +278,6 @@ struct NativeDeferredDeepLink: Hashable, CustomStringConvertible {
   }
 }
 
-/// A resolved attribution.
-///
-/// `matchMethod` is the raw backend string — see the note at the top of this
-/// file. `extras` carries the campaign destination and any tenant params as a
-/// string map — the same map [deferredDeepLink] exposes — so a backend field
-/// neither SDK models is still readable. (It is typed `Object?` here only to
-/// keep the public Dart model's `extras` type stable; both SDKs send strings.)
-///
 /// Generated class from Pigeon that represents data sent in messages.
 struct NativeAttribution: Hashable, CustomStringConvertible {
   var matched: Bool
@@ -392,12 +368,6 @@ struct NativeAttribution: Hashable, CustomStringConvertible {
   }
 }
 
-/// One diagnostic log record.
-///
-/// `level` is a String for the same reason `matchMethod` is — an unrecognised
-/// level must degrade, never throw, because this is the channel that reports
-/// problems and it cannot be the thing that fails.
-///
 /// Generated class from Pigeon that represents data sent in messages.
 struct NativeLogRecord: Hashable, CustomStringConvertible {
   var level: String
@@ -497,59 +467,17 @@ class MessagesPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
 var messagesPigeonMethodCodec = FlutterStandardMethodCodec(readerWriter: MessagesPigeonCodecReaderWriter());
 
 
-/// Calls from Dart into the native SDK.
-///
-/// Every method is `@async`: the iOS SDK is actor-isolated and genuinely
-/// asynchronous, and Android must not block the platform thread. Errors are
-/// raised natively with a Colada error code, which the Dart layer maps back to
-/// the typed exceptions in `lib/src/exceptions.dart`.
-///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol ColadaHostApi {
-  /// Starts the native SDK. Argument validation has already happened in Dart.
   func initialize(config: NativeConfig, completion: @escaping (Result<Void, Error>) -> Void)
-  /// Whether the native SDK is running.
-  ///
-  /// On iOS there is no native equivalent, so the bridge reports its own flag,
-  /// set once `configure()` returns without throwing.
   func isInitialized(completion: @escaping (Result<Bool, Error>) -> Void)
-  /// This device's stable Colada identifier, or null before initialize.
   func deviceId(completion: @escaping (Result<String?, Error>) -> Void)
-  /// Associates subsequent events with a user, and saves the given profile
-  /// fields on them. Each field is optional; the native SDKs drop blanks and
-  /// send only values that changed.
   func setUser(externalUserId: String, name: String?, email: String?, phoneNumber: String?, completion: @escaping (Result<Void, Error>) -> Void)
-  /// Clears the current user.
-  ///
-  /// Maps to `clearUser()` on Android and `setExternalUserId(nil)` on iOS.
   func clearUser(completion: @escaping (Result<Void, Error>) -> Void)
-  /// Reports an event by wire name plus a flat metadata map.
-  ///
-  /// This shape is deliberate: the native Android SDK already exposes
-  /// `track(eventName, metadata)` and `ColadaEvent.of(name, map)` built for
-  /// exactly this, so the bridge reuses its validation rather than duplicating
-  /// it. The iOS bridge does more work here — it maps the name onto the fixed
-  /// `AttributionEventName` enum, splits the metadata into the native SDK's
-  /// fixed struct, routes a registration carrying user data to
-  /// `reportRegistration`, and reports any key it could not transmit.
-  ///
-  /// `eventId` is the optional caller-supplied deduplication id (the id another
-  /// integration — the app's own pixel, or your store platform — already
-  /// sent the same event to the ad platforms with). Null means "not supplied".
-  /// Dart only trims it and maps blank to null; the length rule, the warning
-  /// and the strict-mode error all belong to the native SDKs, so both
-  /// platforms behave exactly as their native integrations do.
   func track(eventName: String, metadata: [String: Any?], eventId: String?, completion: @escaping (Result<Void, Error>) -> Void)
-  /// Requests immediate delivery of queued events.
   func flush(completion: @escaping (Result<Void, Error>) -> Void)
-  /// The attribution resolved so far, or null.
   func currentAttribution(completion: @escaping (Result<NativeAttribution?, Error>) -> Void)
-  /// Consumes the pending deferred deep link. Returns null on a second call.
   func consumeDeferredDeepLink(completion: @escaping (Result<NativeDeferredDeepLink?, Error>) -> Void)
-  /// Reports a deep link.
-  ///
-  /// Normally called by the plugin itself; only reaches here from Dart when the
-  /// host opted out of automatic forwarding.
   func handleDeepLink(url: String, completion: @escaping (Result<Void, Error>) -> Void)
 }
 
@@ -559,7 +487,6 @@ class ColadaHostApiSetup {
   /// Sets up an instance of `ColadaHostApi` to handle messages through the `binaryMessenger`.
   static func setUp(binaryMessenger: FlutterBinaryMessenger, api: ColadaHostApi?, messageChannelSuffix: String = "") {
     let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
-    /// Starts the native SDK. Argument validation has already happened in Dart.
     let initializeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.initialize\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       initializeChannel.setMessageHandler { message, reply in
@@ -577,10 +504,6 @@ class ColadaHostApiSetup {
     } else {
       initializeChannel.setMessageHandler(nil)
     }
-    /// Whether the native SDK is running.
-    ///
-    /// On iOS there is no native equivalent, so the bridge reports its own flag,
-    /// set once `configure()` returns without throwing.
     let isInitializedChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.isInitialized\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       isInitializedChannel.setMessageHandler { _, reply in
@@ -596,7 +519,6 @@ class ColadaHostApiSetup {
     } else {
       isInitializedChannel.setMessageHandler(nil)
     }
-    /// This device's stable Colada identifier, or null before initialize.
     let deviceIdChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.deviceId\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       deviceIdChannel.setMessageHandler { _, reply in
@@ -612,9 +534,6 @@ class ColadaHostApiSetup {
     } else {
       deviceIdChannel.setMessageHandler(nil)
     }
-    /// Associates subsequent events with a user, and saves the given profile
-    /// fields on them. Each field is optional; the native SDKs drop blanks and
-    /// send only values that changed.
     let setUserChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.setUser\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       setUserChannel.setMessageHandler { message, reply in
@@ -635,9 +554,6 @@ class ColadaHostApiSetup {
     } else {
       setUserChannel.setMessageHandler(nil)
     }
-    /// Clears the current user.
-    ///
-    /// Maps to `clearUser()` on Android and `setExternalUserId(nil)` on iOS.
     let clearUserChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.clearUser\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       clearUserChannel.setMessageHandler { _, reply in
@@ -653,22 +569,6 @@ class ColadaHostApiSetup {
     } else {
       clearUserChannel.setMessageHandler(nil)
     }
-    /// Reports an event by wire name plus a flat metadata map.
-    ///
-    /// This shape is deliberate: the native Android SDK already exposes
-    /// `track(eventName, metadata)` and `ColadaEvent.of(name, map)` built for
-    /// exactly this, so the bridge reuses its validation rather than duplicating
-    /// it. The iOS bridge does more work here — it maps the name onto the fixed
-    /// `AttributionEventName` enum, splits the metadata into the native SDK's
-    /// fixed struct, routes a registration carrying user data to
-    /// `reportRegistration`, and reports any key it could not transmit.
-    ///
-    /// `eventId` is the optional caller-supplied deduplication id (the id another
-    /// integration — the app's own pixel, or your store platform — already
-    /// sent the same event to the ad platforms with). Null means "not supplied".
-    /// Dart only trims it and maps blank to null; the length rule, the warning
-    /// and the strict-mode error all belong to the native SDKs, so both
-    /// platforms behave exactly as their native integrations do.
     let trackChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.track\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       trackChannel.setMessageHandler { message, reply in
@@ -688,7 +588,6 @@ class ColadaHostApiSetup {
     } else {
       trackChannel.setMessageHandler(nil)
     }
-    /// Requests immediate delivery of queued events.
     let flushChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.flush\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       flushChannel.setMessageHandler { _, reply in
@@ -704,7 +603,6 @@ class ColadaHostApiSetup {
     } else {
       flushChannel.setMessageHandler(nil)
     }
-    /// The attribution resolved so far, or null.
     let currentAttributionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.currentAttribution\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       currentAttributionChannel.setMessageHandler { _, reply in
@@ -720,7 +618,6 @@ class ColadaHostApiSetup {
     } else {
       currentAttributionChannel.setMessageHandler(nil)
     }
-    /// Consumes the pending deferred deep link. Returns null on a second call.
     let consumeDeferredDeepLinkChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.consumeDeferredDeepLink\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       consumeDeferredDeepLinkChannel.setMessageHandler { _, reply in
@@ -736,10 +633,6 @@ class ColadaHostApiSetup {
     } else {
       consumeDeferredDeepLinkChannel.setMessageHandler(nil)
     }
-    /// Reports a deep link.
-    ///
-    /// Normally called by the plugin itself; only reaches here from Dart when the
-    /// host opted out of automatic forwarding.
     let handleDeepLinkChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.colada_sdk.ColadaHostApi.handleDeepLink\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       handleDeepLinkChannel.setMessageHandler { message, reply in
@@ -809,12 +702,6 @@ class PigeonEventSink<ReturnType> {
 
 }
 
-/// Streams from native into Dart.
-///
-/// Both replay their most recent value to a new listener, because both native
-/// SDKs do: attribution typically resolves before any UI is ready to subscribe,
-/// and without the replay a deferred deep link would work on a slow network and
-/// fail on a fast one.
 class AttributionResolvedStreamHandler: PigeonEventChannelWrapper<NativeAttribution> {
   static func register(with messenger: FlutterBinaryMessenger,
                       instanceName: String = "",

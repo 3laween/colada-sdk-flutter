@@ -1,8 +1,7 @@
 /// Colada Flutter SDK — mobile attribution and event tracking.
 ///
-/// This package is a bridge over the native Colada Android and iOS SDKs. It is
-/// the single public entry point; everything under `src/` is private and must
-/// never be imported directly.
+/// This is the single public entry point; everything under `src/` is private and
+/// must never be imported directly.
 ///
 /// Start with [Colada], the facade you call for everything.
 ///
