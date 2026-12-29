@@ -8,22 +8,11 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:9.0.1'
-        // NO kotlin-gradle-plugin classpath, and no `apply plugin:
-        // 'kotlin-android'` below. Flutter now applies the Kotlin Gradle Plugin
-        // itself and picks the version for the app and every plugin together
-        // ("Built-in Kotlin"). A plugin that brings its own makes the host app
-        // reconcile several Kotlin versions in one build — and future Flutter
-        // releases reject such plugins outright, which would break every app
-        // that depends on this package, in a file they cannot patch.
-        // See: docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin
     }
 }
 
 rootProject.allprojects {
     repositories {
-        // Only public repositories. The native Colada Android SDK (added in
-        // Phase 5) is published to Maven Central; there is deliberately no
-        // GitHub Packages maven { url ... } block and no credentials {} block.
         google()
         mavenCentral()
     }
@@ -45,15 +34,10 @@ android {
     }
 
     defaultConfig {
-        // Matches the native Colada Android SDK floor (minSdk 23). The host app
-        // must build with compileSdk >= 36 and JDK 17.
         minSdk = 23
     }
 }
 
-// Replaces the old `android { kotlinOptions { jvmTarget = '17' } }`. That block
-// belongs to the Kotlin plugin we no longer apply; configuring the compiler
-// through the `kotlin` extension is how it is done under Built-in Kotlin.
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
@@ -61,12 +45,5 @@ kotlin {
 }
 
 dependencies {
-    // The native Colada Android SDK. Published to Maven Central; pinned exactly
-    // to 0.4.2 (the version this bridge was built and verified against). Loosen
-    // to a range only once a second version exists and compatibility is proven.
-    //
-    // colada-core is pulled in transitively via colada-android's `api`
-    // dependency (see its POM), so it must NOT be declared here — declaring it
-    // separately risks a version skew between core and android.
-    implementation 'io.coladaapp:colada-android:0.4.2'
+    implementation 'io.coladaapp:colada-android:0.4.3'
 }

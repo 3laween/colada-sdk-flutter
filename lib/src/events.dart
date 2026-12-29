@@ -5,17 +5,11 @@ import 'package:meta/meta.dart';
 
 import 'exceptions.dart';
 
-/// A user-lifecycle event reported to Colada, which forwards it to the correct
-/// ad platform.
+/// A user-lifecycle event reported to Colada.
 ///
-/// You never choose the ad platform — the backend resolves it from the user's
-/// attribution record. Your job is to fire the right event at the right moment.
+/// Your job is to fire the right event at the right moment.
 ///
-/// The nine supported events are modelled as subclasses so required fields are
-/// enforced by the compiler rather than discovered at runtime. [Purchase] and
-/// [Subscribe] cannot be constructed without an amount and currency, because an
-/// event that reaches the ad platform with a value of zero silently degrades
-/// campaign optimisation — a failure that costs money and produces no error.
+/// [Purchase] and [Subscribe] require an amount and currency.
 ///
 /// ```dart
 /// await Colada.track(
@@ -34,26 +28,21 @@ import 'exceptions.dart';
 /// );
 /// ```
 ///
-/// There is deliberately **no** `Download` event: the backend fires it
-/// automatically from the attribution handshake, and the cleanest way to
-/// enforce "never send this" is to make it impossible to express.
+/// There is no `Download` event: Colada reports it by itself.
 @immutable
 sealed class ColadaEvent {
   /// Creates an event.
   const ColadaEvent();
 
-  /// Wire name sent to the backend, e.g. `Purchase`.
+  /// Name of the event, e.g. `Purchase`.
   String get eventName;
 
-  /// Event-specific fields, as sent in the backend's `metadata` object.
+  /// Event-specific fields.
   Map<String, Object?> get metadata;
 
   /// Throws [ColadaInvalidEventException] if this event cannot be sent.
   ///
-  /// Called for you by `Colada.track`. Runs entirely in Dart, before anything
-  /// crosses to the native SDK, so a malformed event fails identically on
-  /// Android and iOS instead of being rejected by one and quietly accepted by
-  /// the other.
+  /// Called for you by `Colada.track`.
   @mustCallSuper
   void validate() {
     _validateMetadata(eventName, metadata);
@@ -90,16 +79,11 @@ sealed class ColadaEvent {
 /// Fire immediately after a user successfully creates an account.
 ///
 /// **Ordering matters.** Call this only *after* your own sign-up call has
-/// returned. Colada looks the user up by the id passed to `Colada.setUser`; if
-/// that user does not exist yet the backend returns 404 and the event is lost.
+/// returned and you have called `Colada.setUser`.
 ///
-/// **Contact data.** [name], [email], [phoneNumber] and [userMetadata] are
-/// sent as the event's `userData` and saved on the user's profile, so later
-/// events reach the ad platforms with them too. To save or update them outside
-/// sign-up, pass them to `Colada.setUser` instead.
-///
-/// All are optional and sent raw. The backend hashes [phoneNumber] before
-/// forwarding to ad platforms.
+/// [name], [email], [phoneNumber] and [userMetadata] are optional and saved on
+/// the user's profile. To save or update them outside sign-up, pass them to
+/// `Colada.setUser` instead.
 ///
 /// ```dart
 /// // Right after your own sign-up call returns and you have set the user:
@@ -127,7 +111,7 @@ final class CompleteRegistration extends ColadaEvent {
   /// The user's email address.
   final String? email;
 
-  /// The user's phone number, raw. The backend hashes it before forwarding.
+  /// The user's phone number, in international format.
   final String? phoneNumber;
 
   /// Extra string pairs saved on the user's profile, e.g. `{'plan': 'gold'}`.
@@ -142,8 +126,6 @@ final class CompleteRegistration extends ColadaEvent {
 
   @override
   Map<String, Object?> get metadata => <String, Object?>{
-        // Extras first, so a declared field always wins over an extras entry of
-        // the same name. Mirrors the native Android SDK's own ordering.
         ...extras,
         if (phoneNumber != null) 'phoneNumber': phoneNumber,
         if (name != null) 'name': name,
@@ -151,9 +133,7 @@ final class CompleteRegistration extends ColadaEvent {
         if (userMetadata.isNotEmpty) 'userMetadata': userMetadata,
       };
 
-  /// Rejects a `userMetadata` key the backend would refuse, here in Dart, so
-  /// Android and iOS fail the same way (natively, iOS drops it and Android
-  /// throws under strictMode).
+  /// Also rejects `userMetadata` keys that are not allowed.
   @override
   void validate() {
     super.validate();
@@ -209,8 +189,7 @@ final class Login extends ColadaEvent {
 final class Purchase extends ColadaEvent {
   /// Creates a purchase event.
   ///
-  /// All three fields are required: an event that reaches the ad platform with
-  /// a value of zero degrades campaign optimisation silently.
+  /// All three fields are required.
   const Purchase({
     required this.amount,
     required this.currency,
@@ -385,25 +364,19 @@ final class Search extends ColadaEvent {
   Map<String, Object?> get metadata => extras;
 }
 
-/// Escape hatch for an event the backend supports but this SDK version does not
-/// yet model, so a new backend event does not require an SDK release to use.
+/// An event this SDK version does not have a type for.
 ///
-/// ⚠️ **Android only.** The native iOS SDK accepts a fixed vocabulary of nine
-/// event names and cannot transmit any other, so tracking a [RawEvent] on iOS
-/// throws [ColadaUnsupportedException]. Prefer the typed events, which work
-/// everywhere.
-///
-/// The backend rejects unknown names with a 400, and this SDK cannot check the
-/// name for you.
+/// ⚠️ **Android only.** On iOS, tracking a [RawEvent] throws
+/// [ColadaUnsupportedException]. Prefer the typed events, which work everywhere.
 ///
 /// ```dart
 /// // Android only — prefer a typed event whenever one exists:
 /// await Colada.track(
-///   RawEvent(eventName: 'NewBackendEvent', extras: {'foo': 'bar'}),
+///   RawEvent(eventName: 'MyEvent', extras: {'foo': 'bar'}),
 /// );
 /// ```
 final class RawEvent extends ColadaEvent {
-  /// Creates a raw event with the exact wire [eventName] the backend expects.
+  /// Creates an event named [eventName].
   const RawEvent({
     required this.eventName,
     this.extras = const <String, Object?>{},
@@ -412,7 +385,7 @@ final class RawEvent extends ColadaEvent {
   @override
   final String eventName;
 
-  /// Event-specific fields, matching the backend's `metadata` object.
+  /// Event-specific fields.
   final Map<String, Object?> extras;
 
   @override
@@ -426,18 +399,13 @@ final class RawEvent extends ColadaEvent {
     if (eventName == 'Download') {
       throw const ColadaInvalidEventException(
         'Download',
-        'is fired automatically by the attribution handshake and must never be '
-            'tracked by the app.',
+        'is reported automatically and must never be tracked by the app.',
       );
     }
   }
 }
 
 /// Throws unless [value] is a usable number.
-///
-/// `NaN` and `Infinity` are rejected because they cannot be represented in JSON
-/// and would either crash the platform-channel codec or reach the backend as
-/// something meaningless.
 void _requireFinite(String eventName, String field, double value) {
   if (!value.isFinite) {
     throw ColadaInvalidEventException(
@@ -457,12 +425,7 @@ void _requireNotBlank(String eventName, String field, String value) {
   }
 }
 
-/// Throws unless every metadata value can cross the platform channel.
-///
-/// The channel codec carries only `null`, `bool`, `num`, `String`, `List` and
-/// `Map`. Anything else — a `DateTime`, an enum, a model object — fails deep
-/// inside the codec with an opaque message, so it is rejected here instead,
-/// naming the offending key.
+/// Throws unless every metadata value can be sent.
 void _validateMetadata(String eventName, Map<String, Object?> metadata) {
   for (final entry in metadata.entries) {
     _validateValue(eventName, entry.key, entry.value);
@@ -505,8 +468,8 @@ void _validateValue(String eventName, String path, Object? value) {
     default:
       throw ColadaInvalidEventException(
         eventName,
-        "metadata['$path'] is a ${value.runtimeType}, which cannot cross the "
-        'platform channel. Use null, bool, num, String, List or Map.',
+        "metadata['$path'] is a ${value.runtimeType}, which cannot be "
+        'sent. Use null, bool, num, String, List or Map.',
       );
   }
 }

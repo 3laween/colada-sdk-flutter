@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-#
-# check-no-private-refs.sh
-#
-# CI gate: fails if a committed file contains a word that must not appear in this
-# public repo. The words are kept only as SHA-256 fingerprints, so this script
-# does not reveal them. Each file is split into words (letters, digits, "_" and
-# "-"), lowercased, fingerprinted and compared.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

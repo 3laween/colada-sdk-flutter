@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Bug fixes and stability improvements.
+- Native SDKs 0.4.3.
+
 ## 0.4.2
 
 - Bug fixes and stability improvements.

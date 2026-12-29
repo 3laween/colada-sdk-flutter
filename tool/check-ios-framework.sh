@@ -1,15 +1,4 @@
 #!/usr/bin/env bash
-#
-# check-ios-framework.sh
-#
-# CI gate: the native Colada iOS SDK bundled for CocoaPods apps
-# (ios/Frameworks/Colada.xcframework) and the version Swift Package Manager apps
-# get (the exact pin in ios/colada_sdk/Package.swift) must be the same release.
-# Otherwise apps get a different native SDK depending on which dependency
-# manager they use, a bug nobody would think to look for.
-#
-# Plain text tools only, so it runs on the Linux CI runner as well as macOS.
-# To change the bundled version, run tool/update-ios-framework.sh <version>.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -42,9 +31,6 @@ for slice in ios-arm64 ios-arm64_x86_64-simulator; do
     || fail "Bundled $slice framework is $version, but $MANIFEST pins $pin. Run tool/update-ios-framework.sh $pin."
 done
 
-# The device slice is a thin 64-bit Mach-O: filetype is the byte at offset 12,
-# and 6 (MH_DYLIB) means a dynamic library. A static archive here would be
-# embedded as an empty shell and fail App Store validation (ITMS-90208).
 filetype="$(od -An -tx1 -j12 -N1 "$FW_DIR/ios-arm64/Colada.framework/Colada" | tr -d ' ')"
 [[ "$filetype" == "06" ]] || fail "Bundled device framework is not a dynamic library (Mach-O filetype $filetype)."
 

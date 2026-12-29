@@ -1,4 +1,4 @@
-/// Translates platform-channel failures into typed Colada exceptions.
+/// Translates platform errors into Colada exceptions.
 library;
 
 import 'package:flutter/services.dart';
@@ -6,17 +6,7 @@ import 'package:flutter/services.dart';
 import 'error_codes.dart';
 import 'exceptions.dart';
 
-/// Converts a [PlatformException] raised by a native bridge into the matching
-/// [ColadaException].
-///
-/// [method] is the facade method that was called, used when the code carries no
-/// better context.
-///
-/// An unrecognised code is **not** an error: it degrades to
-/// [ColadaNetworkException] carrying the original message, so a native bridge
-/// that reports something this Dart version has not heard of still surfaces as
-/// a Colada exception rather than leaking a raw [PlatformException] to the app.
-/// That is the whole promise of the sealed hierarchy — one `catch` clause.
+/// Converts a [PlatformException] into the matching [ColadaException].
 ColadaException mapPlatformException(String method, PlatformException error) {
   final details = error.details;
   final map = details is Map
@@ -76,7 +66,6 @@ ColadaException mapPlatformException(String method, PlatformException error) {
       );
 
     default:
-      // Unknown code. Still a ColadaException — never a raw PlatformException.
       return ColadaNetworkException(
         '${error.code}${error.message == null ? '' : ': ${error.message}'}',
       );
@@ -84,11 +73,6 @@ ColadaException mapPlatformException(String method, PlatformException error) {
 }
 
 /// Converts a [MissingPluginException] into a typed exception.
-///
-/// This is what an app sees when it calls the SDK on a platform the plugin does
-/// not implement — web, macOS, Windows, Linux — or before the native side is
-/// registered. Reporting it as "unsupported" rather than a network failure
-/// stops people debugging connectivity that was never involved.
 ColadaException mapMissingPlugin(String method) => ColadaUnsupportedException(
       feature: 'Colada.$method',
       platform: 'this platform',

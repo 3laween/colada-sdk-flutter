@@ -47,21 +47,11 @@ class ColadaConfig {
 
   /// Enables verbose logging, and prints the SDK's logs to the console.
   ///
-  /// With this on, every record on `Colada.logs` (including the detailed
-  /// `debug` and `info` ones) is also printed with `debugPrint`, prefixed
-  /// `[Colada]`, so you don't need to listen to the stream yourself. You see,
-  /// for example, `Colada SDK initialized.` once `Colada.initialize` completes,
-  /// and `Purchase event sent successfully.` each time the backend accepts an
-  /// event (`… was already sent successfully.` when it already had it).
+  /// With this on, every record on `Colada.logs` is also printed with
+  /// `debugPrint`, prefixed `[Colada]`.
   ///
-  /// On iOS the success line is logged for an event sent straight away. An
-  /// event that was held until `Colada.setUser`, or queued after a failed send
-  /// and delivered later, is sent without that line. On Android the native SDK
-  /// logs it, so held and retried events get it too.
-  ///
-  /// Use `kDebugMode` and leave it `false` in release builds: the SDK is quiet
-  /// by default so it never pollutes your console. With it off, only `warn`
-  /// and `error` records reach `Colada.logs`, and nothing is printed.
+  /// Use `kDebugMode` and leave it `false` in release builds. With it off, only
+  /// `warn` and `error` records reach `Colada.logs`, and nothing is printed.
   final bool debug;
 
   /// Turns silent degradation into loud failure.
@@ -86,13 +76,8 @@ class ColadaConfig {
   /// generating a new one — otherwise every existing user gets a fresh identity
   /// detached from their attribution history.
   ///
-  /// Read **only** on the first launch after adding the SDK, when it has no
-  /// identifier of its own. Once an identifier is stored this value is ignored
-  /// permanently, so leaving it in place across releases cannot reset anyone.
-  ///
-  /// ⚠️ **Android only.** The native iOS SDK has no way to adopt an existing
-  /// identifier, so on iOS this is ignored and a warning is emitted. Plan for
-  /// iOS identities to reset when you adopt this SDK.
+  /// Read **only** on the first launch after adding the SDK. After that it is
+  /// ignored, so leaving it in place across releases is safe.
   ///
   /// New integrations must leave this `null`. Passing a value that is not
   /// genuinely stable per-device will corrupt attribution.
@@ -103,12 +88,6 @@ class ColadaConfig {
   /// `true` (the default) means the plugin observes the links the OS delivers
   /// and reports them for you — you do not need to touch `MainActivity` or your
   /// `AppDelegate`, and you do not need to call `Colada.handleDeepLink`.
-  ///
-  /// Set to `false` only if you want to own that step, in which case you
-  /// **must** call `Colada.handleDeepLink` yourself for every incoming link.
-  /// Exactly one of the two is correct: doing both is harmless (the native SDK
-  /// de-duplicates), doing neither loses your highest-accuracy attribution
-  /// signal.
   ///
   /// Using a package such as `app_links` to *observe* links for your own
   /// routing is fine and unrelated — leave this `true`.
@@ -129,13 +108,7 @@ class ColadaConfig {
 
   /// Throws [ColadaInvalidConfigException] if this configuration cannot be used.
   ///
-  /// Called for you by `Colada.initialize`. The rules mirror the native Android
-  /// SDK's own validator exactly, so a key accepted here is accepted there, and
-  /// a key rejected here would have been rejected there.
-  ///
-  /// One problem per field, reported in field order: a key that is both the
-  /// wrong prefix and the wrong length produces one actionable message rather
-  /// than a pile that buries the real issue.
+  /// Called for you by `Colada.initialize`.
   void validate() {
     _validateTenantKey();
     if (existingDeviceId != null && existingDeviceId!.trim().isEmpty) {
@@ -155,9 +128,6 @@ class ColadaConfig {
         'is required but was blank.',
       );
     }
-    // Checked before the prefix rule so the message names the real danger. A
-    // secret key in a mobile app is extractable from the bundle by anyone: this
-    // is a live credential leak, not a typo.
     if (publicTenantKey.startsWith(_secretKeyPrefix)) {
       throw const ColadaInvalidConfigException(
         field,
