@@ -106,6 +106,7 @@ class NativeConfig {
     required this.debug,
     required this.strictMode,
     required this.automaticDeepLinkForwarding,
+    required this.appleAdsAttribution,
     this.existingDeviceId,
   });
 
@@ -117,6 +118,8 @@ class NativeConfig {
 
   bool automaticDeepLinkForwarding;
 
+  bool appleAdsAttribution;
+
   String? existingDeviceId;
 
   List<Object?> _toList() {
@@ -125,6 +128,7 @@ class NativeConfig {
       debug,
       strictMode,
       automaticDeepLinkForwarding,
+      appleAdsAttribution,
       existingDeviceId,
     ];
   }
@@ -140,7 +144,8 @@ class NativeConfig {
       debug: result[1]! as bool,
       strictMode: result[2]! as bool,
       automaticDeepLinkForwarding: result[3]! as bool,
-      existingDeviceId: result[4] as String?,
+      appleAdsAttribution: result[4]! as bool,
+      existingDeviceId: result[5] as String?,
     );
   }
 
@@ -158,6 +163,7 @@ class NativeConfig {
         _deepEquals(strictMode, other.strictMode) &&
         _deepEquals(
             automaticDeepLinkForwarding, other.automaticDeepLinkForwarding) &&
+        _deepEquals(appleAdsAttribution, other.appleAdsAttribution) &&
         _deepEquals(existingDeviceId, other.existingDeviceId);
   }
 
@@ -167,7 +173,7 @@ class NativeConfig {
 
   @override
   String toString() {
-    return 'NativeConfig(publicTenantKey: $publicTenantKey, debug: $debug, strictMode: $strictMode, automaticDeepLinkForwarding: $automaticDeepLinkForwarding, existingDeviceId: $existingDeviceId)';
+    return 'NativeConfig(publicTenantKey: $publicTenantKey, debug: $debug, strictMode: $strictMode, automaticDeepLinkForwarding: $automaticDeepLinkForwarding, appleAdsAttribution: $appleAdsAttribution, existingDeviceId: $existingDeviceId)';
   }
 }
 

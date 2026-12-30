@@ -15,6 +15,7 @@ class NativeConfig {
     required this.debug,
     required this.strictMode,
     required this.automaticDeepLinkForwarding,
+    required this.appleAdsAttribution,
     this.existingDeviceId,
   });
 
@@ -22,6 +23,7 @@ class NativeConfig {
   bool debug;
   bool strictMode;
   bool automaticDeepLinkForwarding;
+  bool appleAdsAttribution;
   String? existingDeviceId;
 }
 

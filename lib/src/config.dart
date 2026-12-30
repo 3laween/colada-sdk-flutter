@@ -27,6 +27,7 @@ class ColadaConfig {
     this.strictMode = false,
     this.existingDeviceId,
     this.automaticDeepLinkForwarding = true,
+    this.appleAdsAttribution = true,
   });
 
   /// Your app's public API key, issued by Colada.
@@ -92,6 +93,13 @@ class ColadaConfig {
   /// Using a package such as `app_links` to *observe* links for your own
   /// routing is fine and unrelated — leave this `true`.
   final bool automaticDeepLinkForwarding;
+
+  /// Whether installs that come from Apple Ads are measured, on iOS 14.3 and
+  /// later.
+  ///
+  /// `true` by default. It never shows a tracking prompt. Does nothing on
+  /// Android.
+  final bool appleAdsAttribution;
 
   /// Required prefix of a valid [publicTenantKey].
   static const String tenantKeyPrefix = 'pk_live_';
@@ -174,6 +182,7 @@ class ColadaConfig {
     bool? strictMode,
     String? existingDeviceId,
     bool? automaticDeepLinkForwarding,
+    bool? appleAdsAttribution,
   }) =>
       ColadaConfig(
         publicTenantKey: publicTenantKey ?? this.publicTenantKey,
@@ -182,6 +191,7 @@ class ColadaConfig {
         existingDeviceId: existingDeviceId ?? this.existingDeviceId,
         automaticDeepLinkForwarding:
             automaticDeepLinkForwarding ?? this.automaticDeepLinkForwarding,
+        appleAdsAttribution: appleAdsAttribution ?? this.appleAdsAttribution,
       );
 
   /// Never prints the tenant key in full — see [redactKey].
@@ -189,7 +199,8 @@ class ColadaConfig {
   String toString() => 'ColadaConfig(publicTenantKey: '
       '${redactKey(publicTenantKey)}, debug: $debug, strictMode: $strictMode, '
       'existingDeviceId: ${existingDeviceId ?? 'null'}, '
-      'automaticDeepLinkForwarding: $automaticDeepLinkForwarding)';
+      'automaticDeepLinkForwarding: $automaticDeepLinkForwarding, '
+      'appleAdsAttribution: $appleAdsAttribution)';
 
   @override
   bool operator ==(Object other) =>
@@ -199,7 +210,8 @@ class ColadaConfig {
           other.debug == debug &&
           other.strictMode == strictMode &&
           other.existingDeviceId == existingDeviceId &&
-          other.automaticDeepLinkForwarding == automaticDeepLinkForwarding;
+          other.automaticDeepLinkForwarding == automaticDeepLinkForwarding &&
+          other.appleAdsAttribution == appleAdsAttribution;
 
   @override
   int get hashCode => Object.hash(
@@ -208,5 +220,6 @@ class ColadaConfig {
         strictMode,
         existingDeviceId,
         automaticDeepLinkForwarding,
+        appleAdsAttribution,
       );
 }

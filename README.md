@@ -103,6 +103,10 @@ Future<void> main() async {
 }
 ```
 
+Installs that come from Apple Ads are measured by default on iOS 14.3 and later,
+with nothing to call and no tracking prompt. To turn it off, set
+`appleAdsAttribution: false` in `ColadaConfig`. The option does nothing on Android.
+
 **2. Wrap the SDK once, so a failure can never reach your UI.** Keep the guard in
 one place instead of a `try/catch` at every call site:
 

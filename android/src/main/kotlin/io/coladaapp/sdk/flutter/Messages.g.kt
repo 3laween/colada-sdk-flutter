@@ -202,6 +202,7 @@ data class NativeConfig (
   val debug: Boolean,
   val strictMode: Boolean,
   val automaticDeepLinkForwarding: Boolean,
+  val appleAdsAttribution: Boolean,
   val existingDeviceId: String? = null
 )
  {
@@ -211,8 +212,9 @@ data class NativeConfig (
       val debug = pigeonVar_list[1] as Boolean
       val strictMode = pigeonVar_list[2] as Boolean
       val automaticDeepLinkForwarding = pigeonVar_list[3] as Boolean
-      val existingDeviceId = pigeonVar_list[4] as String?
-      return NativeConfig(publicTenantKey, debug, strictMode, automaticDeepLinkForwarding, existingDeviceId)
+      val appleAdsAttribution = pigeonVar_list[4] as Boolean
+      val existingDeviceId = pigeonVar_list[5] as String?
+      return NativeConfig(publicTenantKey, debug, strictMode, automaticDeepLinkForwarding, appleAdsAttribution, existingDeviceId)
     }
   }
   fun toList(): List<Any?> {
@@ -221,6 +223,7 @@ data class NativeConfig (
       debug,
       strictMode,
       automaticDeepLinkForwarding,
+      appleAdsAttribution,
       existingDeviceId,
     )
   }
@@ -232,7 +235,7 @@ data class NativeConfig (
       return true
     }
     val other = other as NativeConfig
-    return MessagesPigeonUtils.deepEquals(this.publicTenantKey, other.publicTenantKey) && MessagesPigeonUtils.deepEquals(this.debug, other.debug) && MessagesPigeonUtils.deepEquals(this.strictMode, other.strictMode) && MessagesPigeonUtils.deepEquals(this.automaticDeepLinkForwarding, other.automaticDeepLinkForwarding) && MessagesPigeonUtils.deepEquals(this.existingDeviceId, other.existingDeviceId)
+    return MessagesPigeonUtils.deepEquals(this.publicTenantKey, other.publicTenantKey) && MessagesPigeonUtils.deepEquals(this.debug, other.debug) && MessagesPigeonUtils.deepEquals(this.strictMode, other.strictMode) && MessagesPigeonUtils.deepEquals(this.automaticDeepLinkForwarding, other.automaticDeepLinkForwarding) && MessagesPigeonUtils.deepEquals(this.appleAdsAttribution, other.appleAdsAttribution) && MessagesPigeonUtils.deepEquals(this.existingDeviceId, other.existingDeviceId)
   }
 
   override fun hashCode(): Int {
@@ -241,11 +244,12 @@ data class NativeConfig (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.debug)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.strictMode)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.automaticDeepLinkForwarding)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.appleAdsAttribution)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.existingDeviceId)
     return result
   }
   override fun toString(): String {
-    return "NativeConfig(publicTenantKey=$publicTenantKey, debug=$debug, strictMode=$strictMode, automaticDeepLinkForwarding=$automaticDeepLinkForwarding, existingDeviceId=$existingDeviceId)"
+    return "NativeConfig(publicTenantKey=$publicTenantKey, debug=$debug, strictMode=$strictMode, automaticDeepLinkForwarding=$automaticDeepLinkForwarding, appleAdsAttribution=$appleAdsAttribution, existingDeviceId=$existingDeviceId)"
   }
 }
 
