@@ -56,7 +56,8 @@ public class ColadaSdkPlugin: NSObject, FlutterPlugin, ColadaHostApi {
           strictMode: false,
           debug: self.debug,
           existingDeviceId: config.existingDeviceId,
-          logSink: self.makeNativeLogSink()
+          logSink: self.makeNativeLogSink(),
+          appleAdsAttribution: config.appleAdsAttribution
         )
         self.onMain {
           self.initialized = true

@@ -12,6 +12,7 @@ NativeConfig configToNative(ColadaConfig config) => NativeConfig(
       debug: config.debug,
       strictMode: config.strictMode,
       automaticDeepLinkForwarding: config.automaticDeepLinkForwarding,
+      appleAdsAttribution: config.appleAdsAttribution,
       existingDeviceId: config.existingDeviceId,
     );
 

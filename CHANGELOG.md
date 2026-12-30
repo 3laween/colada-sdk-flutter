@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- iOS: Apple Ads installs are measured, on iOS 14.3 and later. On by default; turn it off with
+  `ColadaConfig.appleAdsAttribution`.
+
 ## 0.4.3
 
 - Bug fixes and stability improvements.

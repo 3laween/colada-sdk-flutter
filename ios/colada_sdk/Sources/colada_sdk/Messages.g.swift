@@ -194,6 +194,7 @@ struct NativeConfig: Hashable, CustomStringConvertible {
   var debug: Bool
   var strictMode: Bool
   var automaticDeepLinkForwarding: Bool
+  var appleAdsAttribution: Bool
   var existingDeviceId: String? = nil
 
 
@@ -203,13 +204,15 @@ struct NativeConfig: Hashable, CustomStringConvertible {
     let debug = pigeonVar_list[1] as! Bool
     let strictMode = pigeonVar_list[2] as! Bool
     let automaticDeepLinkForwarding = pigeonVar_list[3] as! Bool
-    let existingDeviceId: String? = nilOrValue(pigeonVar_list[4])
+    let appleAdsAttribution = pigeonVar_list[4] as! Bool
+    let existingDeviceId: String? = nilOrValue(pigeonVar_list[5])
 
     return NativeConfig(
       publicTenantKey: publicTenantKey,
       debug: debug,
       strictMode: strictMode,
       automaticDeepLinkForwarding: automaticDeepLinkForwarding,
+      appleAdsAttribution: appleAdsAttribution,
       existingDeviceId: existingDeviceId
     )
   }
@@ -219,6 +222,7 @@ struct NativeConfig: Hashable, CustomStringConvertible {
       debug,
       strictMode,
       automaticDeepLinkForwarding,
+      appleAdsAttribution,
       existingDeviceId,
     ]
   }
@@ -226,7 +230,7 @@ struct NativeConfig: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.publicTenantKey, rhs.publicTenantKey) && MessagesPigeonInternal.deepEquals(lhs.debug, rhs.debug) && MessagesPigeonInternal.deepEquals(lhs.strictMode, rhs.strictMode) && MessagesPigeonInternal.deepEquals(lhs.automaticDeepLinkForwarding, rhs.automaticDeepLinkForwarding) && MessagesPigeonInternal.deepEquals(lhs.existingDeviceId, rhs.existingDeviceId)
+    return MessagesPigeonInternal.deepEquals(lhs.publicTenantKey, rhs.publicTenantKey) && MessagesPigeonInternal.deepEquals(lhs.debug, rhs.debug) && MessagesPigeonInternal.deepEquals(lhs.strictMode, rhs.strictMode) && MessagesPigeonInternal.deepEquals(lhs.automaticDeepLinkForwarding, rhs.automaticDeepLinkForwarding) && MessagesPigeonInternal.deepEquals(lhs.appleAdsAttribution, rhs.appleAdsAttribution) && MessagesPigeonInternal.deepEquals(lhs.existingDeviceId, rhs.existingDeviceId)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -235,11 +239,12 @@ struct NativeConfig: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: debug, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: strictMode, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: automaticDeepLinkForwarding, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: appleAdsAttribution, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: existingDeviceId, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeConfig(publicTenantKey: \(String(describing: publicTenantKey)), debug: \(String(describing: debug)), strictMode: \(String(describing: strictMode)), automaticDeepLinkForwarding: \(String(describing: automaticDeepLinkForwarding)), existingDeviceId: \(String(describing: existingDeviceId)))"
+    return "NativeConfig(publicTenantKey: \(String(describing: publicTenantKey)), debug: \(String(describing: debug)), strictMode: \(String(describing: strictMode)), automaticDeepLinkForwarding: \(String(describing: automaticDeepLinkForwarding)), appleAdsAttribution: \(String(describing: appleAdsAttribution)), existingDeviceId: \(String(describing: existingDeviceId)))"
   }
 }
 
